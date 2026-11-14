@@ -12,6 +12,8 @@ A static site served by GitHub Pages: plain HTML and CSS, with a little vanilla 
 | `case-studies/*.html`   | One page per client case study                                                |
 | `assets/case-study.css` | Shared styles for the case study pages (same design tokens as `index.html`)   |
 | `assets/tareq.jpg`      | Portrait used in the hero and in link previews                                |
+| `assets/Md-Tareq-Hossain-CV.pdf` | The downloadable CV (generated, see below)                           |
+| `cv/cv.html`            | Source of the CV PDF                                                          |
 
 ### Case studies
 
@@ -46,6 +48,16 @@ python -m http.server 8000
 5. Update the "Next" links in the page before it and in the new page so the chain stays unbroken.
 
 Keep client details general: no client names you're not allowed to share, internal system names, hostnames or unpublished figures.
+
+## Updating the CV
+
+The CV is written in `cv/cv.html` (text only, no images, A4 print styles) and printed to PDF with headless Edge. After editing it, regenerate the PDF from the repo root:
+
+```sh
+"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu   --no-pdf-header-footer --virtual-time-budget=8000   --print-to-pdf="$(pwd -W)/assets/Md-Tareq-Hossain-CV.pdf"   "file:///$(pwd -W)/cv/cv.html"
+```
+
+Chrome works the same way. Check that it's still 2 pages, then commit both files. The site's "Download CV" links point to the PDF.
 
 ## Deploy
 
