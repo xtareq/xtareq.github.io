@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACRS Complaint Despatch Platform — Case Study · Md Tareq Hossain</title>
+<meta name="description" content="Case study: a complaint intake and despatch platform that numbers, routes and tracks public feedback cases, syncing two-way with field-service systems.">
+<meta name="theme-color" content="#0A111D">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ACRS Complaint Despatch Platform — Case Study">
+<meta property="og:description" content="Multi-channel case intake, collision-free case numbers, queued two-way integrations and turnaround tracking, built with Node.js, TypeORM, Redis and Angular.">
+<meta property="og:image" content="https://xtareq.github.io/assets/tareq.jpg">
+<link rel="canonical" href="https://xtareq.github.io/case-studies/acrs.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230A111D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%234FD1C5'%3ET_%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/case-study.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo">MTH_</a>
+    <a href="../#case-studies" class="back">← All case studies</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cs-hero">
+    <div class="eyebrow">CASE STUDY</div>
+    <h1>ACRS Complaint Despatch Platform</h1>
+    <p class="lede">A case management platform that takes in public feedback and complaints from several channels, numbers and classifies each case, despatches it to the right field-service system, and tracks it against its turnaround target until it's closed.</p>
+    <div class="meta-grid">
+      <div><span class="k">Role</span><span class="v">Lead developer, API &amp; portal</span></div>
+      <div><span class="k">Timeline</span><span class="v">Sep 2024 — Aug 2026</span></div>
+      <div><span class="k">Client</span><span class="v">Environmental services operator (via MobileOne)</span></div>
+      <div><span class="k">Scale</span><span class="v">~160 API routes, ~30 portal pages</span></div>
+    </div>
+    <div class="tags" style="margin-top:18px">
+      <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">routing-controllers</span><span class="tag">TypeORM</span><span class="tag">SQL Server</span><span class="tag">Redis</span><span class="tag">bee-queue</span><span class="tag">Socket.IO</span><span class="tag">Angular 17</span><span class="tag">NgRx</span><span class="tag">Jest</span><span class="tag">Cypress</span>
+    </div>
+  </div>
+
+  <article>
+    <section>
+      <h2><span class="n">01</span>The problem</h2>
+      <p>Public feedback about cleaning and environmental services arrived from several channels, mostly email. Each complaint had to be read, classified, sent to the right department's field contractor, and followed up until it was resolved. Doing that by hand creates predictable problems:</p>
+      <ul class="list">
+        <li><strong>No single record.</strong> A complaint forwarded by email has no case number, status or owner.</li>
+        <li><strong>Manual routing.</strong> Each department works with its own field-service system, so every case has to be re-keyed somewhere else.</li>
+        <li><strong>Turnaround targets.</strong> Each priority and department has a target response time, and someone has to know which cases are about to breach it.</li>
+        <li><strong>Duplicates.</strong> The same issue at the same address is often reported more than once.</li>
+        <li><strong>Need-to-know access.</strong> Staff should only see their own departments' cases.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">02</span>The solution</h2>
+      <p>An Express + TypeORM API and an Angular portal turn every complaint into a numbered, classified case with a full lifecycle:</p>
+      <ol class="flow">
+        <li><div><b>Intake</b><span>Cases arrive from an email-parsing system through an API key, or are entered by staff in the portal. Emails that can't be parsed land in an "uncategorized" queue for review and reprocessing.</span></div></li>
+        <li><div><b>Duplicate check</b><span>Before a case is created, the system looks for the same category and sub-category in the last three days, matching on address first, then name.</span></div></li>
+        <li><div><b>Create &amp; classify</b><span>The case gets a unique number and is classified by department, division, category, sector, priority and source, with attachments and the original email kept.</span></div></li>
+        <li><div><b>Despatch</b><span>Depending on department and division, the case is queued for the matching external field-service system, attachments included.</span></div></li>
+        <li><div><b>Status comes back</b><span>Contractors' systems post status updates (assigned, acknowledged, work in progress, completed and more) with PDF reports. Completion is time-stamped.</span></div></li>
+        <li><div><b>Live board &amp; reports</b><span>The despatch board updates in real time with status counts and a countdown to each case's turnaround target. Daily summary and other reports export to Excel.</span></div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="n">03</span>Key engineering decisions</h2>
+
+      <div class="decision">
+        <h3>Case numbers that can't collide</h3>
+        <p><span class="label">Problem</span>Several intake channels create cases at the same time, and numbers must be unique and sequential per category and month.</p>
+        <p><span class="label">Decision</span>Each (category, month) has a counter row. A new number is drawn inside a serializable transaction that takes a write lock on that row, then formatted as category code + year-month + a zero-padded sequence. If an edit changes the category, the case gets a new number from the new category's counter.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Reliable push to external systems</h3>
+        <p><span class="label">Problem</span>Every routed case, attachments included, must reach a partner API, and slow or failing partners must not slow down case creation.</p>
+        <p><span class="label">Decision</span>Despatch runs as a background job on a Redis queue, with retries and exponential backoff, plus retries on the HTTP call inside the job. Attachments go as multipart uploads, with size limits enforced. The outcome and any failure reason are written back to the case, and staff can re-send a single case or a batch of recent cases from the portal.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Two-way status sync</h3>
+        <p>Field contractors update jobs in their own systems. An inbound endpoint, authenticated by API key, accepts a status code from a documented list plus PDF reports, records the change, stamps the completion time, and triggers any follow-up push. The status codes are documented in the OpenAPI spec, so partners can integrate without asking.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Turnaround tracking that freezes at completion</h3>
+        <p>Each case's deadline is its creation time plus the target hours for its priority and department. Time left is calculated on each load, frozen when the case completes, and capped so long-overdue cases don't skew the board. The portal shows it as a signed hours:minutes countdown, so cases about to breach stand out.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Data access control and per-department forms</h3>
+        <p>Data-access groups link users to departments, and every query outside the super-admin role is filtered by them. Form configuration is set per department, so the case form shows only the fields that department needs. In the portal, scope-based structural directives show or hide menus and actions by permission.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Streaming exports</h3>
+        <p>Large exports stream database rows straight into a streaming Excel workbook written to the HTTP response. Memory use stays flat however many rows are exported.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">04</span>Engineering practice</h2>
+      <ul class="list">
+        <li><strong>Tests on the risky parts.</strong> Jest and supertest specs cover the integration and despatch logic, and Cypress covers key portal flows.</li>
+        <li><strong>A documented contract.</strong> OpenAPI docs are generated from the controllers, for the email-parser and contractor integrations.</li>
+        <li><strong>State per feature.</strong> Most master-data pages in the Angular 17 portal have their own NgRx store, and routes are lazy-loaded.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">05</span>Outcomes</h2>
+      <ul class="list">
+        <li>Every complaint, from any channel, becomes one numbered case with a traceable history, attachments and the original email.</li>
+        <li>Routing to field contractors is automatic and retried on failure, and status flows back without anyone re-keying it.</li>
+        <li>Supervisors see turnaround status live, instead of finding breaches after the fact.</li>
+        <li>Unparseable emails are no longer lost. They wait in a queue until someone handles them.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">06</span>Lessons</h2>
+      <ul class="list">
+        <li><strong>Let the database guarantee uniqueness.</strong> A locked counter row in a transaction beats any clever generation in application code.</li>
+        <li><strong>Queue anything that talks to a partner.</strong> Retries, backoff and a recorded failure reason turn integration incidents into a re-send button.</li>
+        <li><strong>Plan for input that fails.</strong> The uncategorized-email queue made parsing failures visible work instead of silent data loss.</li>
+      </ul>
+      <p class="note">Client details are kept general for confidentiality.</p>
+    </section>
+  </article>
+
+  <nav class="next" aria-label="More case studies">
+    <a href="laundry.html">← Hotel Laundry Platform</a>
+    <a href="plano.html">Next: Plano →</a>
+  </nav>
+</main>
+
+<footer><p>© 2026 Md Tareq Hossain</p></footer>
+</body>
+</html>

@@ -4,7 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Md Tareq Hossain — Full Stack Software Engineer</title>
-<meta name="description" content="Portfolio of Md Tareq Hossain, Full Stack Software Engineer specializing in enterprise web/mobile applications and healthcare data analytics.">
+<meta name="description" content="Portfolio of Md Tareq Hossain, Full Stack Software Engineer specializing in enterprise web/mobile applications and healthcare data analytics, and creator of the MeghJs framework.">
+<meta name="theme-color" content="#0A111D">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xtareq.github.io/">
+<meta property="og:title" content="Md Tareq Hossain — Full Stack Software Engineer">
+<meta property="og:description" content="10+ years building enterprise web, mobile and data analytics software. Creator of MeghJs, XEditor and Markdown Reader.">
+<meta property="og:image" content="https://xtareq.github.io/assets/tareq.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://xtareq.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230A111D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%234FD1C5'%3ET_%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -81,8 +91,8 @@
   .nav-toggle{display:none; background:none; border:1px solid var(--border); color:var(--text); font-family:var(--mono); padding:8px 10px; border-radius:2px;}
 
   @media (max-width:760px){
-    nav.links{position:fixed; top:61px; left:0; right:0; background:var(--panel); border-bottom:1px solid var(--border); flex-direction:column; padding:18px 28px; gap:16px; transform:translateY(-130%); transition:transform .25s ease;}
-    nav.links.open{transform:translateY(0);}
+    nav.links{position:fixed; top:61px; left:0; right:0; background:var(--panel); border-bottom:1px solid var(--border); flex-direction:column; padding:18px 28px; gap:16px; transform:translateY(-130%); visibility:hidden; transition:transform .25s ease, visibility .25s;}
+    nav.links.open{transform:translateY(0); visibility:visible;}
     .nav-toggle{display:block;}
     .nav-cta{display:none;}
   }
@@ -95,8 +105,9 @@
   }
   .eyebrow::before{content:'//'; color:var(--text-faint);}
   h2.section-title{font-family:var(--mono); font-size:clamp(22px,3vw,30px); font-weight:600; margin-bottom:36px; color:var(--text);}
-  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
-  .reveal.in{opacity:1; transform:translateY(0);}
+  /* Hidden until scrolled into view, but only when JS runs to reveal it. */
+  .js .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+  .js .reveal.in{opacity:1; transform:translateY(0);}
 
   /* ---------- Hero ---------- */
   .hero{padding-top:96px; padding-bottom:80px;}
@@ -111,7 +122,29 @@
   }
   .hero .role{font-family:var(--sans); font-size:clamp(17px,2.2vw,21px); color:var(--text-muted); font-weight:500; margin-bottom:22px;}
   .hero p.lede{max-width:640px; color:var(--text-muted); font-size:16px; margin-bottom:40px;}
-  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:64px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+  .hero-grid{display:grid; grid-template-columns:1fr auto; gap:56px; align-items:center; margin-bottom:64px;}
+
+  /* Portrait: black-and-white photo in a bracketed frame */
+  .portrait{position:relative; width:270px; margin:0; padding:12px;}
+  .portrait img{
+    display:block; width:100%; height:auto; aspect-ratio:300/367; object-fit:cover;
+    border:1px solid var(--border); border-radius:2px; background:var(--panel);
+    filter:grayscale(1) contrast(1.05);
+  }
+  .portrait::before, .portrait::after{content:''; position:absolute; width:28px; height:28px; border:2px solid var(--teal); pointer-events:none;}
+  .portrait::before{top:0; left:0; border-right:none; border-bottom:none;}
+  .portrait::after{bottom:0; right:0; border-left:none; border-top:none;}
+  .portrait figcaption{
+    position:absolute; left:24px; bottom:24px; font-family:var(--mono); font-size:11px; letter-spacing:0.04em;
+    color:var(--text); background:#0A111Dcc; border:1px solid var(--border); padding:4px 8px; border-radius:2px;
+  }
+  .portrait figcaption span{color:var(--teal);}
+  @media (max-width:820px){
+    .hero-grid{grid-template-columns:1fr; gap:36px;}
+    .portrait{order:-1; width:180px;}
+    .portrait figcaption{display:none;}
+  }
   .btn{
     font-family:var(--mono); font-size:13px; padding:12px 20px; border-radius:2px; display:inline-flex; align-items:center; gap:8px;
     transition:transform .2s, background .2s, border-color .2s;
@@ -170,7 +203,7 @@
     transition:border-color .25s, transform .25s;
   }
   .card:hover{border-color:#4FD1C560; transform:translateY(-4px);}
-  .card .card-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;}
+  .card .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:16px;}
   .card h3{font-size:16.5px; font-weight:600; color:var(--text); max-width:80%;}
   .card .metric-badge{font-family:var(--mono); font-size:11px; color:var(--amber); background:var(--amber-dim); border:1px solid #F2A93B40; padding:4px 8px; border-radius:2px; white-space:nowrap;}
   .card p{color:var(--text-muted); font-size:13.5px; margin-bottom:16px; flex:1;}
@@ -181,6 +214,22 @@
     margin-top:16px; padding-top:14px; border-top:1px solid var(--border-soft); transition:gap .2s;
   }
   .card-link:hover, .card-link:focus-visible{gap:9px;}
+  .card-links{display:flex; gap:22px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-soft);}
+  .card-links .card-link{margin-top:0; padding-top:0; border-top:none;}
+  .card .card-links .card-link{margin-top:0;}
+  a.case-card{color:inherit;}
+  a.case-card:hover h3, a.case-card:focus-visible h3{color:var(--teal);}
+  .case-card .case-meta{font-family:var(--mono); font-size:11px; letter-spacing:0.04em; color:var(--amber); margin-bottom:10px;}
+  .case-card h3{max-width:none; margin-bottom:10px; transition:color .2s;}
+  .section-lede{color:var(--text-muted); max-width:70ch; margin:-18px 0 32px;}
+  .earlier{margin-top:22px; display:flex; gap:16px; align-items:baseline; border:1px dashed var(--border); border-radius:6px; padding:16px 20px; font-size:14px; color:var(--text-muted);}
+  .earlier .k{font-family:var(--mono); font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-faint); white-space:nowrap;}
+  a.earlier{color:inherit; transition:border-color .2s;}
+  a.earlier:hover, a.earlier:focus-visible{border-color:var(--teal);}
+  .earlier .go{font-family:var(--mono); font-size:12px; color:var(--teal); white-space:nowrap; margin-left:6px;}
+  .earlier strong{color:var(--text); font-weight:600;}
+  @media (max-width:600px){.earlier{flex-direction:column; gap:6px;}}
+  .card code{font-family:var(--mono); font-size:12px; color:var(--text);}
 
   /* ---------- Writing ---------- */
   .post-row{
@@ -246,6 +295,7 @@
       <a href="#about">About</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
+      <a href="#case-studies">Case studies</a>
       <a href="#writing">Writing</a>
       <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
@@ -259,18 +309,26 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap">
-      <div class="status-line"><span class="blink" aria-hidden="true"></span>AVAILABLE FOR NEW OPPORTUNITIES</div>
-      <h1>Md Tareq Hossain</h1>
-      <div class="role">Full Stack Software Engineer — Web, Mobile &amp; Data Analytics</div>
-      <p class="lede">8+ years building enterprise web and hybrid mobile applications for international clients — from healthcare and insurance analytics dashboards to financial platforms. Angular, React, Node.js, Python, and SQL, end to end.</p>
-      <div class="hero-ctas">
-        <a href="#projects" class="btn btn-primary">View work →</a>
-        <a href="#contact" class="btn btn-ghost">Get in touch</a>
+      <div class="hero-grid">
+        <div>
+          <div class="status-line"><span class="blink" aria-hidden="true"></span>AVAILABLE FOR NEW OPPORTUNITIES</div>
+          <h1>Md Tareq Hossain</h1>
+          <div class="role">Full Stack Software Engineer — Web, Mobile &amp; Data Analytics</div>
+          <p class="lede">10+ years building enterprise web and hybrid mobile applications for international clients — from healthcare and insurance analytics dashboards to financial platforms. Angular, React, Node.js, .NET, Python, and SQL, end to end. On the side, I build open-source tools and native desktop apps.</p>
+          <div class="hero-ctas">
+            <a href="#projects" class="btn btn-primary">View work →</a>
+            <a href="#contact" class="btn btn-ghost">Get in touch</a>
+          </div>
+        </div>
+        <figure class="portrait">
+          <img src="assets/tareq.jpg" alt="Portrait of Md Tareq Hossain" width="300" height="367" fetchpriority="high">
+          <figcaption><span>●</span> Sylhet, BD</figcaption>
+        </figure>
       </div>
 
       <div class="readout reveal" id="readout">
         <div class="cell">
-          <div class="val" data-count="8"><span>0</span><span class="unit">+ yrs</span></div>
+          <div class="val"><span data-count="10">0</span><span class="unit">+ yrs</span></div>
           <div class="label">Experience</div>
           <svg viewBox="0 0 100 22" preserveAspectRatio="none"><polyline points="0,18 15,12 30,14 45,6 60,9 75,3 100,5" fill="none" stroke="#4FD1C5" stroke-width="2"/></svg>
         </div>
@@ -300,9 +358,9 @@
       <h2 class="section-title reveal">Engineer by trade, analyst by habit</h2>
       <div class="about-grid">
         <div class="reveal">
-          <p>I'm a full stack engineer based in Sylhet, Bangladesh, with <strong>8+ years</strong> of experience shipping production software for clients across the US and beyond. My work spans the entire stack — from Angular and React front ends to Node.js and ASP.NET services, backed by SQL Server and Snowflake.</p>
+          <p>I'm a full stack engineer based in Sylhet, Bangladesh, with <strong>10+ years</strong> of experience shipping production software for clients across the US and beyond. My work spans the entire stack — from Angular and React front ends to Node.js and ASP.NET services, backed by SQL Server and Snowflake.</p>
           <p>What sets my recent work apart is <strong>data</strong>: at Goldner Capital Management I built analytics platforms that turned raw Medicaid, Medicare, and insurance policy data into real-time dashboards used by non-technical stakeholders to make decisions — using Python and Snowflake for processing, and React/Angular for the interfaces on top.</p>
-          <p>Outside client work, I build and ship my own tools — including <strong>Avleon</strong>, an open-source TypeScript backend framework, and <strong>XEditor</strong>, a native Rust-based code editor published on the Microsoft Store — and write about TypeScript and software design on dev.to.</p>
+          <p>Outside client work, I build and ship my own tools — including <strong>MeghJs</strong> (formerly Avleon), an open-source TypeScript backend framework; <strong>XEditor</strong>, a native Rust-based code editor published on the Microsoft Store; and <strong>Markdown Reader</strong>, a Windows desktop app for reading Markdown — and write about TypeScript and software design on dev.to.</p>
         </div>
         <div class="facts reveal">
           <div class="fact"><span class="k">Location</span><span class="v">Sylhet, Bangladesh</span></div>
@@ -327,12 +385,14 @@
           <h3>Software Engineer (Remote)</h3>
           <div class="company">MobileOne Technology · International Client</div>
           <ul>
-            <li>Built a laundry management platform covering order intake, delivery scheduling, and proof-of-delivery capture, plus a separate safety-management module, using Angular, ASP.NET, TypeScript, and SQL Server.</li>
+            <li>Sole developer of a multi-tenant promoter management system (NestJS, Angular 21): campaign staffing, attendance, period-based task compliance, payments, and expense approvals. <a href="case-studies/pms.html" style="color:var(--teal)">Case study →</a></li>
+            <li>Lead developer of a hotel laundry platform covering pickup requests, driver proof of delivery, plant integration over MQTT, and billing, <a href="case-studies/laundry.html" style="color:var(--teal)">Case study →</a></li>
+            <li>Also lead developer on a complaint despatch platform with two-way contractor integrations, a planogram platform with an offline field app, an NFC bin-inspection app handling about 1,000 inspections a day, and a safety reporting app for Android and iOS. <a href="#case-studies" style="color:var(--teal)">All case studies →</a></li>
             <li>Design scalable REST APIs and core business modules; build reusable components and optimize performance.</li>
             <li>Collaborate daily with distributed Agile teams across time zones to plan sprints and deliver on schedule.</li>
           </ul>
           <div class="stack">
-            <span class="tag">Angular</span><span class="tag">ASP.NET</span><span class="tag">C#</span><span class="tag">TypeScript</span><span class="tag">SQL Server</span><span class="tag">REST APIs</span>
+            <span class="tag">Angular</span><span class="tag">NestJS</span><span class="tag">Node.js</span><span class="tag">Ionic</span><span class="tag">ASP.NET</span><span class="tag">C#</span><span class="tag">TypeScript</span><span class="tag">SQL Server</span>
           </div>
         </div>
 
@@ -342,7 +402,7 @@
           <div class="company">Goldner Capital Management · International Client</div>
           <ul>
             <li>Reduced development costs by ~25% by architecting and standardizing reusable component libraries.</li>
-            <li>Built healthcare analytics platforms and dashboards covering Medicaid, Medicare, and other insurance policy data, increasing client engagement by 50%.</li>
+            <li>Built healthcare analytics platforms and dashboards covering Medicaid, Medicare, and other insurance policy data, increasing client engagement by 50%. <a href="case-studies/healthcare.html" style="color:var(--teal)">Case study →</a></li>
             <li>Processed large-scale healthcare/insurance datasets with Python and Snowflake to generate statistics for real-time policy and claims dashboards, built with React and Angular.</li>
             <li>Improved workforce planning efficiency by 25% through custom scheduling and resource-allocation tools.</li>
           </ul>
@@ -372,7 +432,7 @@
   <section id="projects">
     <div class="wrap">
       <div class="eyebrow">PROJECTS</div>
-      <h2 class="section-title reveal">Selected work</h2>
+      <h2 class="section-title reveal">Products &amp; open source</h2>
       <div class="projects-grid">
 
         <div class="card reveal">
@@ -381,34 +441,29 @@
             <span class="metric-badge">Open Source</span>
           </div>
           <svg viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="0,26 25,20 50,22 75,10 100,14 125,4 150,8 175,2 200,6" fill="none" stroke="#4FD1C5" stroke-width="2"/></svg>
-          <p>A TypeScript-first web framework built on Fastify — decorator-based routing, built-in dependency injection, automatic OpenAPI docs, and TypeORM/Knex integrations. Designed to cut REST API boilerplate to a minimum.</p>
+          <p>A TypeScript-first web framework built on Fastify (formerly Avleon) — decorator-based routing, built-in dependency injection, validation, automatic OpenAPI docs, mail, and a CLI. Designed to cut REST API boilerplate to a minimum. Published on npm as <code>@meghjs/*</code>.</p>
           <div class="stack">
-            <span class="tag">TypeScript</span><span class="tag">Fastify</span><span class="tag">OpenAPI</span><span class="tag">TypeORM</span>
+            <span class="tag">TypeScript</span><span class="tag">Fastify</span><span class="tag">OpenAPI</span><span class="tag">npm</span>
           </div>
-          <a href="https://github.com/meghjs/megh" target="_blank" rel="noopener" class="card-link">View on GitHub ↗</a>
-        </div>
-
-        <div class="card reveal">
-          <div class="card-top">
-            <h3>Healthcare &amp; Insurance Analytics Platform</h3>
-            <span class="metric-badge">+50% engagement</span>
-          </div>
-          <svg viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="0,30 25,26 50,28 75,14 100,18 125,8 150,12 175,4 200,6" fill="none" stroke="#4FD1C5" stroke-width="2"/></svg>
-          <p>Real-time dashboards turning raw Medicaid, Medicare, and insurance policy data into statistics and visual reporting for non-technical stakeholders at Goldner Capital Management.</p>
-          <div class="stack">
-            <span class="tag">Python</span><span class="tag">Snowflake</span><span class="tag">React</span><span class="tag">Angular</span>
+          <div class="card-links">
+            <a href="https://meghjs.github.io" target="_blank" rel="noopener" class="card-link">Docs ↗</a>
+            <a href="https://github.com/meghjs/megh" target="_blank" rel="noopener" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
         <div class="card reveal">
           <div class="card-top">
-            <h3>Laundry Order &amp; Delivery Platform</h3>
-            <span class="metric-badge">Multi-industry</span>
+            <h3>Markdown Reader — Windows App</h3>
+            <span class="metric-badge">New · v1.0</span>
           </div>
-          <svg viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="0,20 25,22 50,12 75,16 100,6 125,10 150,4 175,8 200,3" fill="none" stroke="#F2A93B" stroke-width="2"/></svg>
-          <p>End-to-end laundry management system covering order intake, delivery scheduling, and proof-of-delivery capture, plus a separate safety-management module — built for an international client at MobileOne Technology.</p>
+          <svg viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="0,28 25,24 50,26 75,16 100,18 125,10 150,12 175,5 200,3" fill="none" stroke="#F2A93B" stroke-width="2"/></svg>
+          <p>A lightweight Markdown reader for Windows. Opens files, whole folders, or links straight from GitHub and GitLab, with GitHub-flavored rendering, syntax highlighting, light and dark themes, and paged reading views. Open source under MIT.</p>
           <div class="stack">
-            <span class="tag">Ionic</span><span class="tag">Angular</span><span class="tag">ASP.NET</span><span class="tag">SQL Server</span>
+            <span class="tag">C#</span><span class="tag">.NET 10</span><span class="tag">WPF</span><span class="tag">WiX</span>
+          </div>
+          <div class="card-links">
+            <a href="https://github.com/xtareq/mdr/releases/latest" target="_blank" rel="noopener" class="card-link">Download ↗</a>
+            <a href="https://github.com/xtareq/mdr" target="_blank" rel="noopener" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -426,6 +481,68 @@
         </div>
 
       </div>
+    </div>
+  </section>
+
+  <!-- CASE STUDIES -->
+  <section id="case-studies">
+    <div class="wrap">
+      <div class="eyebrow">CASE STUDIES</div>
+      <h2 class="section-title reveal">Client work, in depth</h2>
+      <p class="section-lede reveal">Production systems I built for clients, most of them at MobileOne Technology: the problem, the architecture, the hard decisions and what I learned. Client details are kept general for confidentiality.</p>
+      <div class="projects-grid">
+        <a class="card case-card reveal" href="case-studies/pms.html">
+          <div class="case-meta">SEP 2026 — PRESENT · RETAIL</div>
+          <h3>Promoter Management System</h3>
+          <p>Staffing in-store promoter campaigns across hundreds of outlets: scheduling, check-in, period-based task compliance, payments and expense approvals.</p>
+          <div class="stack"><span class="tag">NestJS</span><span class="tag">Angular 21</span><span class="tag">SQL Server</span><span class="tag">Multi-tenant</span></div>
+          <span class="card-link">Read case study →</span>
+        </a>
+
+        <a class="card case-card reveal" href="case-studies/laundry.html">
+          <div class="case-meta">2024 — 2026 · HOSPITALITY</div>
+          <h3>Hotel Laundry Platform</h3>
+          <p>Pickup-to-delivery for an industrial laundry: a hotel portal, a driver app with photo and signature proof of delivery, plant integration over MQTT, and billing.</p>
+          <div class="stack"><span class="tag">Node.js</span><span class="tag">Angular</span><span class="tag">Ionic</span><span class="tag">MQTT</span></div>
+          <span class="card-link">Read case study →</span>
+        </a>
+
+        <a class="card case-card reveal" href="case-studies/acrs.html">
+          <div class="case-meta">2024 — 2026 · PUBLIC SERVICES</div>
+          <h3>ACRS Complaint Despatch</h3>
+          <p>Multi-channel complaint intake with collision-free case numbers, queued two-way integrations with field contractors, and live turnaround tracking.</p>
+          <div class="stack"><span class="tag">TypeORM</span><span class="tag">Redis queues</span><span class="tag">Angular 17</span><span class="tag">Jest</span></div>
+          <span class="card-link">Read case study →</span>
+        </a>
+
+        <a class="card case-card reveal" href="case-studies/plano.html">
+          <div class="case-meta">2025 — 2026 · RETAIL</div>
+          <h3>Plano — Planogram Platform</h3>
+          <p>Merchandisers check in with GPS and a selfie, measure shelves, and get planograms computed offline on the device. Built on my own framework.</p>
+          <div class="stack"><span class="tag">Avleon / MeghJs</span><span class="tag">Ionic</span><span class="tag">Dexie</span><span class="tag">Multi-tenant</span></div>
+          <span class="card-link">Read case study →</span>
+        </a>
+
+        <a class="card case-card reveal" href="case-studies/bin.html">
+          <div class="case-meta">2024 — PRESENT · FIELD SERVICES</div>
+          <h3>Bin Inspection Platform</h3>
+          <p>About 1,000 NFC-verified bin inspections a day, with photos and GPS, auto-assigned rounds, and a production timezone bug fixed with side-by-side verification.</p>
+          <div class="stack"><span class="tag">NFC</span><span class="tag">Capacitor</span><span class="tag">TypeORM</span><span class="tag">sharp</span></div>
+          <span class="card-link">Read case study →</span>
+        </a>
+
+        <a class="card case-card reveal" href="case-studies/safety.html">
+          <div class="case-meta">2024 — 2026 · WORKPLACE SAFETY</div>
+          <h3>Safety Awareness App</h3>
+          <p>Field staff report hazards with photos and location. Managers track each case to completion, with live updates and bulk actions, on Android and iOS.</p>
+          <div class="stack"><span class="tag">Ionic</span><span class="tag">Angular 17</span><span class="tag">Pusher</span><span class="tag">SQL Server</span></div>
+          <span class="card-link">Read case study →</span>
+        </a>
+      </div>
+      <a class="earlier reveal" href="case-studies/healthcare.html">
+        <span class="k">2022 — 2023</span>
+        <span class="v"><strong>Healthcare &amp; Insurance Analytics</strong> at Goldner Capital Management: census, admissions and Medicare/Medicaid payer-mix dashboards for skilled-nursing operators, built on Snowflake, Python and React. Client engagement rose 50%. <span class="go">Read case study →</span></span>
+      </a>
     </div>
   </section>
 
@@ -461,7 +578,7 @@
         <div class="module reveal">
           <div class="mod-name">Backend &amp; Data</div>
           <div class="chips">
-            <span class="tag">Node.js</span><span class="tag">ASP.NET</span><span class="tag">C#</span><span class="tag">Python</span><span class="tag">Fastify</span><span class="tag">REST APIs</span>
+            <span class="tag">Node.js</span><span class="tag">ASP.NET</span><span class="tag">C#</span><span class="tag">Python</span><span class="tag">Fastify</span><span class="tag">REST APIs</span><span class="tag">WebSocket</span><span class="tag">Socket.IO</span>
           </div>
         </div>
         <div class="module reveal">
@@ -479,13 +596,13 @@
         <div class="module reveal">
           <div class="mod-name">DevOps &amp; Other</div>
           <div class="chips">
-            <span class="tag">Docker</span><span class="tag">Git</span><span class="tag">Go</span><span class="tag">Rust</span><span class="tag">Java</span>
+            <span class="tag">Docker</span><span class="tag">Git</span><span class="tag">GitHub Actions</span><span class="tag">Go</span><span class="tag">Java</span>
           </div>
         </div>
         <div class="module reveal">
-          <div class="mod-name">Real-time</div>
+          <div class="mod-name">Desktop</div>
           <div class="chips">
-            <span class="tag">WebSocket</span><span class="tag">Socket.IO</span>
+            <span class="tag">.NET</span><span class="tag">WPF</span><span class="tag">Rust</span><span class="tag">WebView2</span><span class="tag">WiX</span>
           </div>
         </div>
       </div>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthcare &amp; Insurance Analytics — Case Study · Md Tareq Hossain</title>
+<meta name="description" content="Case study: census, admissions and payer-mix analytics for skilled-nursing operators, built on Snowflake, Python and React.">
+<meta name="theme-color" content="#0A111D">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Healthcare &amp; Insurance Analytics — Case Study">
+<meta property="og:description" content="Turning EHR census data in Snowflake into dashboards for non-technical operators: daily census, admissions, readmissions and Medicare/Medicaid payer mix.">
+<meta property="og:image" content="https://xtareq.github.io/assets/tareq.jpg">
+<link rel="canonical" href="https://xtareq.github.io/case-studies/healthcare.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230A111D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%234FD1C5'%3ET_%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/case-study.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo">MTH_</a>
+    <a href="../#case-studies" class="back">← All case studies</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cs-hero">
+    <div class="eyebrow">CASE STUDY</div>
+    <h1>Healthcare &amp; Insurance Analytics</h1>
+    <p class="lede">An analytics platform for operators of skilled-nursing and long-term care facilities. It turns raw census data from their electronic health records into dashboards that administrators, regional leaders and business development teams can read at a glance.</p>
+    <div class="meta-grid">
+      <div><span class="k">Role</span><span class="v">Full stack developer, API &amp; dashboards</span></div>
+      <div><span class="k">Timeline</span><span class="v">May 2022 — Jul 2023</span></div>
+      <div><span class="k">Client</span><span class="v">Goldner Capital Management (remote)</span></div>
+      <div><span class="k">Impact</span><span class="v">+50% client engagement</span></div>
+    </div>
+    <div class="tags" style="margin-top:18px">
+      <span class="tag">Python</span><span class="tag">Flask</span><span class="tag">SQLAlchemy</span><span class="tag">Snowflake</span><span class="tag">MySQL</span><span class="tag">JWT</span><span class="tag">React 18</span><span class="tag">Vite</span><span class="tag">Redux Toolkit</span><span class="tag">ApexCharts</span><span class="tag">Tailwind CSS</span><span class="tag">AWS Amplify</span>
+    </div>
+  </div>
+
+  <article>
+    <section>
+      <h2><span class="n">01</span>The problem</h2>
+      <p>Skilled-nursing operators run many facilities, grouped into regions and operating companies. Their revenue depends on occupancy (the daily census) and on payer mix: how many residents are covered by Medicare, Medicaid, insurance or private pay. The data existed, exported from the facilities' EHR into a Snowflake warehouse, but it wasn't usable by the people making decisions.</p>
+      <ul class="list">
+        <li><strong>Raw data, non-technical users.</strong> Administrators and regional directors needed answers, not SQL.</li>
+        <li><strong>Many slices.</strong> The same numbers had to be cut by operating company, region, building, payer source and date.</li>
+        <li><strong>Flow, not just totals.</strong> Census changes through admissions, readmissions and discharges, and business development needed to see referral-to-admission rates.</li>
+        <li><strong>Different audiences, different scope.</strong> A regional team should see its own buildings, presented under its own brand.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">02</span>The solution</h2>
+      <p>A Python (Flask) API sits between a Snowflake warehouse and a React dashboard app. Analytics queries run against Snowflake. Users, teams, regions and permissions live in a separate MySQL application database.</p>
+      <ol class="flow">
+        <li><div><b>Sign in &amp; scope</b><span>Users sign in with JWT auth. Their team decides which regions, buildings and modules they can see.</span></div></li>
+        <li><div><b>Pick a slice</b><span>Filter by operating company, payer source, building and date.</span></div></li>
+        <li><div><b>Average daily census</b><span>Census per payer-source group, with day and month views, and targets shown against actuals.</span></div></li>
+        <li><div><b>Flow metrics</b><span>Admissions, readmissions and discharges per payer source, side by side.</span></div></li>
+        <li><div><b>Business development &amp; labor</b><span>Referral-to-admission rates for the business development team, and labor-management dashboards for workforce planning.</span></div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="n">03</span>Key engineering decisions</h2>
+
+      <div class="decision">
+        <h3>Push aggregation into the warehouse</h3>
+        <p><span class="label">Problem</span>The first version pulled raw daily census rows into Python and counted admissions, readmissions, discharges and skilled-care residents per payer with in-memory filters. That's fine for a demo day of data, but not for years of history across many facilities.</p>
+        <p><span class="label">Decision</span>The aggregation moved into Snowflake views: census, admissions, readmissions and discharges, each per payer-source group. I rewrote the API to query those views for small, pre-shaped results, so Snowflake does the heavy work it's built for, and response sizes stay flat as the data grows.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Two databases with different jobs</h3>
+        <p>Analytics data stays in Snowflake. Users, teams, roles, modules, regions and buildings live in a small MySQL database managed with SQLAlchemy. Keeping them apart means app writes never touch the warehouse, and the warehouse can be reloaded or remodelled without affecting logins and permissions.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Team-based access by region, building and module</h3>
+        <p>Users belong to teams. A team can be granted all buildings, all regions or all modules, or a specific list of each, and can be marked as administrative. The data model was designed so that a regional director's dashboards cover only their own facilities.</p>
+      </div>
+
+      <div class="decision">
+        <h3>White-label branding per region</h3>
+        <p>Each region has its own logo and colour scheme, stored with the region record. After sign-in, the dashboard re-themes itself, with charts, accents and branding drawn from the user's region. Each operating company sees a product that looks like its own, from one codebase.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Reusable charts and data components</h3>
+        <p>On the front end, I built a small library of chart components (area, bar, horizontal bar, radial census gauges) and generic table, form, detail and pagination components. New dashboards were assembled from these parts instead of being built from scratch. This is the reusable-library approach that cut development cost on the engagement.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">04</span>Outcomes</h2>
+      <ul class="list">
+        <li>Non-technical stakeholders got real-time dashboards for census, admissions and payer mix, without needing SQL.</li>
+        <li>Client engagement rose by <strong>50%</strong> across the analytics platforms on this engagement.</li>
+        <li>Standardized, reusable component libraries cut development costs by about <strong>25%</strong>.</li>
+        <li>Custom scheduling and resource-allocation tools built on the same foundation improved workforce planning efficiency by about <strong>25%</strong>.</li>
+      </ul>
+      <p class="note">Outcome figures cover the whole May 2022 – July 2023 engagement. The architecture described above is from the platform's first phase.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">05</span>Lessons</h2>
+      <ul class="list">
+        <li><strong>Let the warehouse do warehouse work.</strong> Aggregating in SQL views beats pulling rows into application code.</li>
+        <li><strong>Design for who reads the dashboard.</strong> A census gauge and a payer breakdown answer an administrator's question faster than any table.</li>
+        <li><strong>Build the parts before the pages.</strong> A shared chart and table library made each new dashboard cheaper than the last.</li>
+      </ul>
+      <p class="note">Facility and operator names are left out for confidentiality.</p>
+    </section>
+  </article>
+
+  <nav class="next" aria-label="More case studies">
+    <a href="safety.html">← Safety Awareness App</a>
+    <a href="../#case-studies">All case studies →</a>
+  </nav>
+</main>
+
+<footer><p>© 2026 Md Tareq Hossain</p></footer>
+</body>
+</html>

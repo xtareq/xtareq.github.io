@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promoter Management System — Case Study · Md Tareq Hossain</title>
+<meta name="description" content="Case study: an end-to-end platform for in-store promoter campaigns, from job posting and scheduling to attendance, task compliance, payments and expense claims.">
+<meta name="theme-color" content="#0A111D">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Promoter Management System — Case Study">
+<meta property="og:description" content="Staffing, attendance, task compliance and payments for in-store promoter campaigns, built with NestJS, Angular and SQL Server.">
+<meta property="og:image" content="https://xtareq.github.io/assets/tareq.jpg">
+<link rel="canonical" href="https://xtareq.github.io/case-studies/pms.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230A111D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%234FD1C5'%3ET_%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/case-study.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="../" class="logo">MTH_</a>
+    <a href="../#case-studies" class="back">← All case studies</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cs-hero">
+    <div class="eyebrow">CASE STUDY</div>
+    <h1>Promoter Management System</h1>
+    <p class="lede">A platform that runs in-store promoter campaigns from start to finish: posting jobs to hundreds of outlets, scheduling promoters, proving the work was done, and paying them correctly.</p>
+    <div class="meta-grid">
+      <div><span class="k">Role</span><span class="v">Sole developer, API &amp; admin portal</span></div>
+      <div><span class="k">Timeline</span><span class="v">Sep 2026 — present</span></div>
+      <div><span class="k">Client</span><span class="v">Retail merchandising company (via MobileOne)</span></div>
+      <div><span class="k">Scale</span><span class="v">~60 API controllers, multi-tenant</span></div>
+    </div>
+    <div class="tags" style="margin-top:18px">
+      <span class="tag">NestJS</span><span class="tag">Knex</span><span class="tag">SQL Server</span><span class="tag">Socket.IO</span><span class="tag">Swagger</span><span class="tag">Angular 21</span><span class="tag">Signals</span><span class="tag">Tailwind CSS 4</span>
+    </div>
+  </div>
+
+  <article>
+    <section>
+      <h2><span class="n">01</span>The problem</h2>
+      <p>The client staffs supermarkets and retail outlets with promoters for brand campaigns. Running those campaigns meant juggling several hard problems by hand or across disconnected tools:</p>
+      <ul class="list">
+        <li><strong>Staffing many outlets on many dates.</strong> One campaign can cover hundreds of outlets, each needing a different headcount on each day.</li>
+        <li><strong>Matching promoters to work.</strong> Jobs should only reach promoters whose state and category preferences fit.</li>
+        <li><strong>Proving the work was done.</strong> The business needs attendance, plus evidence that each required task was completed, or a record that it was missed.</li>
+        <li><strong>Paying correctly.</strong> Every completed job day becomes a payment with rates, add-ons and deductions, and it needs an approval trail.</li>
+        <li><strong>Expenses.</strong> Promoters claim petrol, tolls, mileage and other costs that need multi-level approval.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">02</span>The solution</h2>
+      <p>The system has three parts: a NestJS API serving both the back office and the mobile app, an Angular admin portal, and a promoter mobile app built by a separate team against the API contract I own. Together they cover the whole promoter lifecycle:</p>
+      <ol class="flow">
+        <li><div><b>Project setup</b><span>Client, duration, working hours, rate, and the standard tasks promoters must perform, each with a frequency.</span></div></li>
+        <li><div><b>Job posting</b><span>A project is posted to outlets as an outlet × date grid of headcounts, then broadcast to every matching promoter.</span></div></li>
+        <li><div><b>Scheduling</b><span>Supervisors approve or reject applicants, swap in overflow applicants, or assign promoters by hand. Approving a Friday also approves the same promoter's weekend at that outlet.</span></div></li>
+        <li><div><b>Field execution</b><span>Promoters check in at the store, complete the tasks that are due, and check out.</span></div></li>
+        <li><div><b>Approval &amp; payment</b><span>Supervisors approve the work, finance approves payment lines one at a time or in bulk, and everything exports to Excel with a full audit trail.</span></div></li>
+        <li><div><b>Expenses &amp; reporting</b><span>Expense claims with configurable multi-level approval, plus attendance, task result, inventory, pricing and engagement reports.</span></div></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="n">03</span>Key engineering decisions</h2>
+
+      <div class="decision">
+        <h3>Task frequency as real periods, not "every task on every visit"</h3>
+        <p><span class="label">Problem</span>Task frequencies (daily, weekly, fortnightly, monthly) were stored but ignored, so every task appeared on every visit. Answers were free text, so the server couldn't tell whether a task had been done, let alone missed.</p>
+        <p><span class="label">Decision</span>Task results are tracked per promoter, per outlet, per task, per period, with periods counted from the project start date. A task stays due on every visit in its period until it is completed. If it's still pending when the period ends, it becomes <strong>Missed</strong>. Check-out is blocked while a required task is open.</p>
+        <p><span class="label">Result</span>The period logic lives in one unit-tested module, and the database backfill uses the same rule. An idempotent background sweeper marks overdue tasks as Missed across every tenant. Task compliance is now measurable.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Designing within a schema freeze</h3>
+        <p><span class="label">Constraint</span>Existing tables had to keep their schema, except the scheduling tables. New tables were allowed.</p>
+        <p><span class="label">Decision</span>I repurposed the schedule table as the task result store and moved answers into a new table. I modelled re-check-ins through how check-out time is written, not by adding a column. Expense claims and approval setup were built entirely from new tables. Every change ships as an idempotent SQL script that is safe to re-run on any environment.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Offline-friendly sync using content checksums</h3>
+        <p><span class="label">Problem</span>The app syncs four blocks: outlets, SKUs, visit schedules and tasks. Timestamps couldn't be trusted to detect changes, because several database triggers that maintain them were missing.</p>
+        <p><span class="label">Decision</span>Each block's version combines a row count, a content checksum over its source tables and the latest update time. Any edit changes the version, so the app downloads only the blocks that changed.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Multi-tenancy with a database per company</h3>
+        <p>One API serves several companies, each with its own database. The tenant comes from the URL, a header or the signed token, and is always normalised first so <code>DEV</code> and <code>dev</code> can't become two tenants. Connection settings come from tenant-prefixed environment variables, with a fallback to the defaults. That let the existing single-tenant deployment become multi-tenant without touching its configuration.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Secure real-time updates</h3>
+        <p>One Socket.IO namespace serves both the portal and the app, and uses the same access token as HTTP. The server places each connection in rooms based on the verified token, so clients can't pick their own. Promoter tokens are short-lived, so a rejected handshake sends an explicit auth error that tells the client to refresh its token instead of backing off.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Ownership enforced on the server</h3>
+        <p>Promoter endpoints always take the promoter's identity from the token, never from the request body. Anyone else's placement gets a 403. I verify behaviour against real data, including the negative cases: 403 for another promoter's data, 409 for a duplicate check-in, and 400 for a completion time in the future.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">04</span>Way of working</h2>
+      <ul class="list">
+        <li><strong>Slides → task file → code.</strong> Each feature starts from a PM deck or email and becomes a Markdown task file in the repo. The file records the request, how the code works today, a checklist plan and any open questions.</li>
+        <li><strong>Decisions written down with an owner and a date.</strong> Superseded decisions are marked, not deleted, so the repo doubles as a decision log for both developers and the PM.</li>
+        <li><strong>Read the reference system's code, not just its screens.</strong> The client wanted parity with an existing portal. Reading its code showed that several features that looked finished were mocks. I raised them as explicit questions instead of copying them or quietly dropping them.</li>
+        <li><strong>A stable contract.</strong> The Swagger spec is the mobile team's contract. Routes, response shapes, status codes and socket events stay fixed, so neither client needs a new release.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">05</span>Outcomes</h2>
+      <ul class="list">
+        <li>One system covers the whole lifecycle: project → posting → application → schedule → attendance → tasks → payment, plus expense claims.</li>
+        <li>Task compliance is measurable. Every required task in every period ends up Completed or Missed, which feeds the Task Result report.</li>
+        <li>The mobile app works offline and downloads only the data that changed.</li>
+        <li>Expense claims have an approval trail that later setup changes can't affect, because each claim keeps a copy of its approval flow.</li>
+        <li>All of it was delivered within the schema freeze.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">06</span>Lessons</h2>
+      <ul class="list">
+        <li><strong>Design for the constraint, not around it.</strong> The schema freeze led to simpler designs: one row per visit, and a separate table for answers.</li>
+        <li><strong>Use content checksums when timestamps may be unreliable.</strong> Sync shouldn't depend on triggers that might be missing.</li>
+        <li><strong>Keep history separate from derived data.</strong> Completed and Missed rows are never rewritten. Only pending rows are rebuilt, so admins can change a project at any time safely.</li>
+      </ul>
+      <p class="note">Client details are kept general for confidentiality.</p>
+    </section>
+  </article>
+
+  <nav class="next" aria-label="More case studies">
+    <a href="../#case-studies">← All case studies</a>
+    <a href="laundry.html">Next: Hotel Laundry Platform →</a>
+  </nav>
+</main>
+
+<footer><p>© 2026 Md Tareq Hossain</p></footer>
+</body>
+</html>
