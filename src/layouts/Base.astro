@@ -1,5 +1,7 @@
 ---
+import '../styles/fonts.css';
 import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -30,8 +32,6 @@ const {
 // Canonical URLs keep the .html form the site has always used (e.g. /case-studies/pms.html).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(ogImagePath, Astro.site).href;
-const favicon =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230A111D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%234FD1C5'%3ET_%3C/text%3E%3C/svg%3E";
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -49,14 +49,16 @@ const favicon =
 <meta property="og:image" content={ogImage}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content={ogTitle}>
 <meta property="og:site_name" content={site.name}>
 {published && <meta property="article:published_time" content={published.toISOString()}>}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content={site.name}>
 <link rel="canonical" href={canonical}>
-<link rel="icon" href={favicon}>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="sitemap" href="/sitemap-index.xml">
-<link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog`} href="/rss.xml">
+<link rel="alternate" type="application/rss+xml" title={`${site.name} — Writing`} href="/rss.xml">
 <!-- Runs before paint: pick the saved theme, else the OS preference, so the page never flashes the wrong one. -->
 <script is:inline>
   (function () {
@@ -70,15 +72,11 @@ const favicon =
     d.setAttribute('data-theme', theme);
   })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <slot name="head" />
 </head>
-<body class={bodyClass}>
+<body class={bodyClass} id="top">
+<a class="skip-link" href="#content">Skip to content</a>
 <slot />
-<footer>
-  <p>© {new Date().getFullYear()} {site.name}</p>
-</footer>
+<SiteFooter />
 </body>
 </html>

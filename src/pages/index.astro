@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/home/Nav.astro';
 import Hero from '../components/home/Hero.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { personGraph } from '../lib/schema';
 import '../styles/home.css';
 import { site, about, experience, projects, skills, education, contact } from '../data/site';
 import { getCaseStudies, caseStudyHref } from '../lib/caseStudies';
@@ -11,10 +13,11 @@ const caseStudies = await getCaseStudies();
 const posts = (await getPosts()).slice(0, 3);
 ---
 <Base title={site.title} description={site.description} ogDescription={site.ogDescription}>
+  <JsonLd slot="head" data={personGraph()} />
   <div class="grid-overlay" aria-hidden="true"></div>
   <Nav />
 
-  <main id="top">
+  <main id="content">
     <Hero />
 
     <section id="about">
