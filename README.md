@@ -22,11 +22,15 @@ npm run check     # type-checks the project
 | --------------------------------- | --------------------------------------------------------------------------- |
 | `src/data/site.ts`                | **Home page content**: hero, metrics, about, experience, projects, writing, skills, education, contact |
 | `src/content/case-studies/*.mdx`  | **One file per case study**: frontmatter for the header and home-page card, MDX for the body |
+| `src/content/blog/*.md(x)`        | **Blog posts**, including entries that link to posts on other sites. `_template.mdx` is a starting point |
 | `src/pages/index.astro`           | Home page markup                                                            |
 | `src/pages/case-studies/[slug].astro` | Case study page template                                                |
+| `src/pages/blog/`                 | Blog index (`/blog`) and post template (`/blog/<name>.html`)                 |
+| `src/pages/rss.xml.ts`            | RSS feed at `/rss.xml`                                                      |
+| `src/pages/og/` + `src/lib/og.ts` | Link-preview images (1200×630 PNG) generated for every page at build time   |
 | `src/components/`                 | Nav, hero, theme toggle and the case study MDX components                   |
 | `src/layouts/Base.astro`          | Shared `<head>` (SEO, Open Graph, fonts, theme script) and footer           |
-| `src/styles/`                     | `global.css` (design tokens for both themes), `home.css`, `case-study.css`  |
+| `src/styles/`                     | `global.css` (design tokens for both themes), `home.css`, `article.css` (case studies and posts), `case-study.css`, `blog.css` |
 | `public/assets/`                  | Portrait and the downloadable CV PDF, served as-is                          |
 | `public/cv/cv.html`               | Source of the CV PDF                                                        |
 
@@ -59,6 +63,16 @@ Change `src/data/site.ts`. Strings commented as HTML can contain inline tags suc
 The home-page card and the Next links update automatically. The schema in `src/content.config.ts` rejects a build with missing fields.
 
 Keep client details general: no client names you're not allowed to share, internal system names, hostnames or unpublished figures.
+
+## Writing a blog post
+
+1. Copy `src/content/blog/_template.mdx` to a new file without the leading `_`. The file name becomes the URL: `my-post.mdx` → `/blog/my-post.html`.
+2. Fill in `title`, `description`, `pubDate` and `tags`, and write the post in Markdown. Code blocks are highlighted in both themes.
+3. Posts with `draft: true` show while running `npm run dev` (marked DRAFT) but are left out of the build and the feed. Remove the line to publish.
+
+To list a post published elsewhere, such as on DEV Community, add a file with only frontmatter and an `external` block (see the existing ones). It appears on `/blog`, on the home page and in the feed, and links out.
+
+The home page's Writing section shows the three newest posts. Every post gets a link-preview image automatically.
 
 ## Theming
 

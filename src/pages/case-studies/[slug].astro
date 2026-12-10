@@ -1,10 +1,11 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import ThemeToggle from '../../components/ThemeToggle.astro';
+import SubNav from '../../components/SubNav.astro';
 import Flow from '../../components/case-study/Flow.astro';
 import Step from '../../components/case-study/Step.astro';
 import Decision from '../../components/case-study/Decision.astro';
+import '../../styles/article.css';
 import '../../styles/case-study.css';
 import { site } from '../../data/site';
 import { getCaseStudies, caseStudyHref, type CaseStudy } from '../../lib/caseStudies';
@@ -28,17 +29,10 @@ const { Content } = await render(entry);
   ogTitle={`${data.title} — Case Study`}
   ogDescription={data.ogDescription}
   ogType="article"
+  ogImage={`/og/case-studies/${entry.id}.png`}
   bodyClass="cs"
 >
-  <header class="nav">
-    <div class="nav-inner">
-      <a href="/" class="logo">MTH_</a>
-      <div class="nav-end">
-        <a href="/#case-studies" class="back">← All case studies</a>
-        <ThemeToggle />
-      </div>
-    </div>
-  </header>
+  <SubNav backHref="/#case-studies" backLabel="All case studies" />
 
   <main class="wrap">
     <div class="cs-hero">
@@ -51,7 +45,7 @@ const { Content } = await render(entry);
       <div class="tags">{data.tags.map((t) => <span class="tag">{t}</span>)}</div>
     </div>
 
-    <article class="cs-body">
+    <article class="prose cs-body">
       <Content components={{ Flow, Step, Decision }} />
     </article>
 

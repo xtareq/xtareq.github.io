@@ -135,23 +135,6 @@ export const projects: {
   },
 ];
 
-export const writing: { meta: string; title: string; summary: string; href: string }[] = [
-  {
-    meta: 'DEV COMMUNITY · SEP 2025 · TYPESCRIPT',
-    title: 'The Art of Beautiful Functions in TypeScript',
-    summary:
-      "On using TypeScript's type system as a design tool — type-first function signatures, generics, overloads, and Result-based error handling that make intent explicit and catch mistakes before runtime.",
-    href: 'https://dev.to/xtareq/the-art-of-beautiful-functions-in-typescript-1eb7',
-  },
-  {
-    meta: 'DEV COMMUNITY · JAN 2025 · .NET · AI',
-    title: 'Function Calling with Semantic Kernel',
-    summary:
-      'Connecting a local Ollama model (Llama 3.1) to Microsoft Semantic Kernel in .NET, then using function calling so the model can work with your own internal data.',
-    href: 'https://dev.to/xtareq/connecting-ollama-with-microsoft-semantic-kernel-3l6p',
-  },
-];
-
 export const skills: { name: string; items: string[] }[] = [
   { name: 'Frontend', items: ['Angular', 'React', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3'] },
   { name: 'Backend & Data', items: ['Node.js', 'ASP.NET', 'C#', 'Python', 'Fastify', 'REST APIs', 'WebSocket', 'Socket.IO'] },

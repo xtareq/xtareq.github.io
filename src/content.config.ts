@@ -25,4 +25,21 @@ const caseStudies = defineCollection({
   }),
 });
 
-export const collections = { caseStudies };
+const blog = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    /** One or two sentences, used in lists, the RSS feed and link previews. */
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    tags: z.array(z.string()).default([]),
+    /** Set for a post published elsewhere: it is listed here but links out, and has no page of its own. */
+    external: z
+      .object({ url: z.url(), site: z.string() })
+      .optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { caseStudies, blog };

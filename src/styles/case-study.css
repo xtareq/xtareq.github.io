@@ -1,18 +1,4 @@
-/* Case study pages. Tokens and base styles are in global.css. */
-
-body.cs{--maxw:860px; line-height:1.7;}
-.cs .wrap{padding:0 24px;}
-.cs .nav-inner{padding:16px 24px;}
-.cs main a{color:var(--teal);}
-.cs main a:hover{text-decoration:underline;}
-.back{font-family:var(--mono); font-size:13px; color:var(--text-muted); transition:color .2s;}
-.back:hover{color:var(--teal);}
-
-.cs-hero{padding:72px 0 40px;}
-.cs .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:0.08em; color:var(--teal); margin-bottom:14px;}
-.cs .eyebrow::before{content:'// '; color:var(--text-faint);}
-.cs h1{font-family:var(--mono); font-size:clamp(28px,5vw,44px); line-height:1.15; margin-bottom:18px;}
-.cs-hero .lede{font-size:18px; color:var(--text-muted); max-width:65ch;}
+/* Case-study-only pieces. The page shell and body text styles are in article.css. */
 
 .meta-grid{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--border); border-radius:4px; margin:36px 0 0; background:linear-gradient(180deg, var(--panel), var(--panel-2)); overflow:hidden;}
 .meta-grid div{padding:16px 18px; border-right:1px solid var(--border);}
@@ -25,38 +11,24 @@ body.cs{--maxw:860px; line-height:1.7;}
   .meta-grid div:nth-child(-n+2){border-bottom:1px solid var(--border);}
 }
 
-/* Article body, rendered from MDX. Each h2 starts a numbered section. */
-.cs-body{counter-reset:section; padding-bottom:36px;}
-.cs-body h2{font-family:var(--mono); font-size:22px; margin:36px 0 18px; padding-top:36px; border-top:1px solid var(--border-soft);}
-.cs-body h2::before{counter-increment:section; content:counter(section, decimal-leading-zero); color:var(--amber); margin-right:10px;}
-.cs-body h3{font-size:17px; margin:26px 0 8px;}
-.cs-body p{color:var(--text-muted); margin-bottom:14px; max-width:70ch;}
-.cs-body strong{color:var(--text); font-weight:600;}
-.cs-body ul{list-style:none; margin:0 0 14px;}
-.cs-body ul li{position:relative; padding-left:20px; color:var(--text-muted); margin-bottom:8px; max-width:70ch;}
-.cs-body ul li::before{content:'›'; position:absolute; left:2px; color:var(--teal);}
-.cs code{font-family:var(--mono); font-size:0.88em; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:2px; padding:1px 5px;}
-
+/* Each h2 starts a numbered section with a rule above it. */
+.cs-body{counter-reset:section;}
+.cs-body h2{margin:36px 0 18px; padding-top:36px; border-top:1px solid var(--border-soft);}
 .cs-body > h2:first-child{margin-top:0;}
+.cs-body h2::before{counter-increment:section; content:counter(section, decimal-leading-zero); color:var(--amber); margin-right:10px;}
 
 /* Step-by-step flow */
 .flow{list-style:none; counter-reset:step; display:grid; gap:10px; margin:8px 0 18px;}
-.flow li{counter-increment:step; display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start; background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:14px 16px;}
-.flow li::before{content:counter(step, decimal-leading-zero); font-family:var(--mono); font-size:13px; color:var(--teal); padding-top:2px;}
+.prose .flow li{counter-increment:step; display:grid; grid-template-columns:40px 1fr; gap:14px; align-items:start; background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:14px 16px; margin:0; max-width:none; color:inherit;}
+.prose .flow li::before{content:counter(step, decimal-leading-zero); position:static; font-family:var(--mono); font-size:13px; color:var(--teal); padding-top:2px;}
 .flow li b{display:block; color:var(--text); font-weight:600; font-size:15px;}
 .flow li span{color:var(--text-muted); font-size:14px;}
 
 /* Decision cards */
 .decision{border:1px solid var(--border); border-left:3px solid var(--teal); border-radius:4px; background:var(--panel); padding:18px 20px; margin:16px 0;}
-.cs-body .decision h3{margin:0 0 8px; font-size:16px;}
-.cs-body .decision p{margin-bottom:8px; font-size:14.5px;}
-.cs-body .decision p:last-child{margin-bottom:0;}
+.prose .decision h3{margin:0 0 8px; font-size:16px;}
+.prose .decision p{margin-bottom:8px; font-size:14.5px;}
+.prose .decision p:last-child{margin-bottom:0;}
 .decision .label{font-family:var(--mono); font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:var(--amber); margin-right:6px;}
 
-.tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;}
-.tag{font-family:var(--mono); font-size:11px; color:var(--text-muted); border:1px solid var(--border); padding:4px 9px; border-radius:2px; background:var(--panel-2);}
-
-.cs-body .note{font-size:13px; color:var(--text-faint); font-style:italic;}
-
-.next{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:36px 0 56px; border-top:1px solid var(--border-soft); font-family:var(--mono); font-size:13px;}
-.cs footer{padding:28px 0;}
+.prose .note{font-size:13px; color:var(--text-faint); font-style:italic;}

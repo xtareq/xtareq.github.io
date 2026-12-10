@@ -10,7 +10,8 @@
 
 /* ---------- Nav links ---------- */
 nav.links{display:flex; gap:28px; font-family:var(--mono); font-size:13px; color:var(--text-muted);}
-nav.links a{transition:color .2s;}
+nav.links a{transition:color .2s; white-space:nowrap;}
+.nav-cta{white-space:nowrap;}
 nav.links a.nav-cv{color:var(--amber);}
 nav.links a:hover, nav.links a:focus-visible{color:var(--teal);}
 .nav-cta{
@@ -20,8 +21,8 @@ nav.links a:hover, nav.links a:focus-visible{color:var(--teal);}
 .nav-cta:hover, .nav-cta:focus-visible{background:var(--teal); color:var(--ink);}
 .nav-toggle{display:none; background:none; border:1px solid var(--border); color:var(--text); font-family:var(--mono); padding:8px 10px; border-radius:2px;}
 
-@media (max-width:1000px){ nav.links{gap:20px;} }
-@media (max-width:900px){
+@media (max-width:1240px){ nav.links{gap:18px;} }
+@media (max-width:1080px){
   nav.links{position:fixed; top:100%; left:0; right:0; background:var(--panel); border-bottom:1px solid var(--border); flex-direction:column; padding:18px 28px; gap:16px; transform:translateY(-130%); visibility:hidden; transition:transform .25s ease, visibility .25s;}
   nav.links.open{transform:translateY(0); visibility:visible;}
   .nav-toggle{display:block;}
@@ -204,3 +205,6 @@ a.case-card:hover h3, a.case-card:focus-visible h3{color:var(--teal);}
 .contact-link:hover, .contact-link:focus-visible{border-color:var(--teal); background:var(--teal-dim);}
 .contact-link .k{color:var(--text-faint);}
 .contact-link .v{color:var(--text);}
+
+.all-link{display:inline-block; margin-top:22px; font-family:var(--mono); font-size:13px; color:var(--teal); transition:transform .2s;}
+.all-link:hover, .all-link:focus-visible{transform:translateX(3px);}

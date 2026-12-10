@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/home/Nav.astro';
 import Hero from '../components/home/Hero.astro';
 import '../styles/home.css';
-import { site, about, experience, projects, writing, skills, education, contact } from '../data/site';
+import { site, about, experience, projects, skills, education, contact } from '../data/site';
 import { getCaseStudies, caseStudyHref } from '../lib/caseStudies';
+import { getPosts, postHref, postMeta } from '../lib/blog';
 
 const caseStudies = await getCaseStudies();
+const posts = (await getPosts()).slice(0, 3);
 ---
 <Base title={site.title} description={site.description} ogDescription={site.ogDescription}>
   <div class="grid-overlay" aria-hidden="true"></div>
@@ -99,17 +101,18 @@ const caseStudies = await getCaseStudies();
         <div class="eyebrow">WRITING</div>
         <h2 class="section-title reveal">Notes from the console</h2>
         <div class="posts">
-          {writing.map((post) => (
-            <a class="post-row reveal" href={post.href} target="_blank" rel="noopener">
+          {posts.map((post) => (
+            <a class="post-row reveal" href={postHref(post)} {...(post.data.external ? { target: '_blank', rel: 'noopener' } : {})}>
               <div>
-                <div class="post-meta">{post.meta}</div>
-                <h3>{post.title}</h3>
-                <p>{post.summary}</p>
+                <div class="post-meta">{postMeta(post)}</div>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.description}</p>
               </div>
-              <div class="arrow">Read on dev.to →</div>
+              <div class="arrow">{post.data.external ? `Read on ${post.data.external.site} ↗` : 'Read post →'}</div>
             </a>
           ))}
         </div>
+        <a href="/blog" class="all-link reveal">All writing →</a>
       </div>
     </section>
 
