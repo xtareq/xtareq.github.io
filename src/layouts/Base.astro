@@ -9,6 +9,10 @@ interface Props {
   ogTitle?: string;
   ogDescription?: string;
   ogType?: 'website' | 'article';
+  /** Path of the link-preview image, from src/pages/og/. Defaults to the home page's. */
+  ogImage?: string;
+  /** For articles: the publish date. */
+  published?: Date;
   bodyClass?: string;
 }
 
@@ -18,12 +22,14 @@ const {
   ogTitle = title,
   ogDescription = description,
   ogType = 'website',
+  ogImage: ogImagePath = '/og/index.png',
+  published,
   bodyClass,
 } = Astro.props;
 
 // Canonical URLs keep the .html form the site has always used (e.g. /case-studies/pms.html).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL('/assets/tareq.jpg', Astro.site).href;
+const ogImage = new URL(ogImagePath, Astro.site).href;
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230A111D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%234FD1C5'%3ET_%3C/text%3E%3C/svg%3E";
 ---
@@ -41,11 +47,16 @@ const favicon =
 <meta property="og:title" content={ogTitle}>
 <meta property="og:description" content={ogDescription}>
 <meta property="og:image" content={ogImage}>
-<meta name="twitter:card" content="summary">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content={site.name}>
+{published && <meta property="article:published_time" content={published.toISOString()}>}
+<meta name="twitter:card" content="summary_large_image">
 <meta name="author" content={site.name}>
 <link rel="canonical" href={canonical}>
 <link rel="icon" href={favicon}>
 <link rel="sitemap" href="/sitemap-index.xml">
+<link rel="alternate" type="application/rss+xml" title={`${site.name} — Blog`} href="/rss.xml">
 <!-- Runs before paint: pick the saved theme, else the OS preference, so the page never flashes the wrong one. -->
 <script is:inline>
   (function () {

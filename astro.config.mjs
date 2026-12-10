@@ -9,4 +9,11 @@ export default defineConfig({
   build: { format: 'file' },
   trailingSlash: 'ignore',
   integrations: [mdx(), sitemap()],
+  markdown: {
+    // Emit both code themes as CSS variables; article.css picks one per site theme.
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
+    },
+  },
 });

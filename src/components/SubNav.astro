@@ -1,0 +1,16 @@
+---
+// Header for long-form pages: logo, a back link and the theme toggle.
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props { backHref: string; backLabel: string }
+const { backHref, backLabel } = Astro.props;
+---
+<header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="logo">MTH_</a>
+    <div class="nav-end">
+      <a href={backHref} class="back">← {backLabel}</a>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

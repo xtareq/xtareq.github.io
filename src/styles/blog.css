@@ -1,0 +1,24 @@
+/* Blog index and post pages. Shared article styles are in article.css. */
+
+.year{padding:8px 0 24px;}
+.year-label{font-family:var(--mono); font-size:13px; letter-spacing:0.08em; color:var(--amber); padding-bottom:10px; margin-bottom:8px; border-bottom:1px solid var(--border-soft);}
+.post-list{list-style:none;}
+.cs main a.post-item{display:grid; grid-template-columns:120px 1fr; gap:20px; padding:20px 0; border-bottom:1px solid var(--border-soft); color:inherit;}
+.cs main a.post-item:hover{text-decoration:none;}
+.post-item time{font-family:var(--mono); font-size:12px; color:var(--text-faint); padding-top:4px;}
+.post-item h3{font-size:18px; font-weight:600; color:var(--text); margin-bottom:6px; transition:color .2s;}
+.post-item:hover h3, .post-item:focus-visible h3{color:var(--teal);}
+.post-item p{color:var(--text-muted); font-size:14.5px; margin-bottom:10px; max-width:65ch;}
+.post-foot{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+.post-foot .where{font-family:var(--mono); font-size:12px; color:var(--teal); margin-left:auto;}
+@media (max-width:640px){
+  .cs main a.post-item{grid-template-columns:1fr; gap:6px;}
+  .post-foot .where{margin-left:0; width:100%;}
+}
+
+.post-byline{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:22px; font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+.draft{font-family:var(--mono); font-size:10px; letter-spacing:0.06em; color:var(--amber); border:1px solid var(--amber-line); background:var(--amber-dim); padding:2px 6px; border-radius:2px; margin-left:10px; vertical-align:middle;}
+.post-byline .draft{margin-left:0;}
+
+.post-body{border-top:1px solid var(--border-soft); padding-top:36px;}
+.post-body p, .post-body li{font-size:16.5px;}

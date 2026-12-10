@@ -1,0 +1,52 @@
+/* Long-form pages: case studies and blog posts. Tokens and base styles are in global.css. */
+
+body.cs{--maxw:860px; line-height:1.7;}
+.cs .wrap{padding:0 24px;}
+.cs .nav-inner{padding:16px 24px;}
+.cs main a{color:var(--teal);}
+.cs main a:hover{text-decoration:underline;}
+.back{font-family:var(--mono); font-size:13px; color:var(--text-muted); transition:color .2s;}
+.back:hover{color:var(--teal);}
+
+.cs-hero{padding:72px 0 40px;}
+.cs .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:0.08em; color:var(--teal); margin-bottom:14px;}
+.cs .eyebrow::before{content:'// '; color:var(--text-faint);}
+.cs h1{font-family:var(--mono); font-size:clamp(28px,5vw,44px); line-height:1.15; margin-bottom:18px;}
+.cs-hero .lede{font-size:18px; color:var(--text-muted); max-width:65ch;}
+
+.tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;}
+.tag{font-family:var(--mono); font-size:11px; color:var(--text-muted); border:1px solid var(--border); padding:4px 9px; border-radius:2px; background:var(--panel-2);}
+
+/* Body text rendered from Markdown / MDX. */
+.prose{padding-bottom:36px;}
+.prose h2{font-family:var(--mono); font-size:22px; margin:40px 0 16px;}
+.prose h3{font-size:17px; margin:26px 0 8px;}
+.prose > :first-child{margin-top:0;}
+.prose p{color:var(--text-muted); margin-bottom:14px; max-width:70ch;}
+.prose strong{color:var(--text); font-weight:600;}
+.prose ul, .prose ol{margin:0 0 14px; padding-left:0;}
+.prose ul{list-style:none;}
+.prose ul li{position:relative; padding-left:20px; color:var(--text-muted); margin-bottom:8px; max-width:70ch;}
+.prose ul li::before{content:'›'; position:absolute; left:2px; color:var(--teal);}
+.prose ol:not(.flow){padding-left:22px;}
+.prose ol:not(.flow) li{color:var(--text-muted); margin-bottom:8px; max-width:70ch; padding-left:4px;}
+.prose ol:not(.flow) li::marker{font-family:var(--mono); font-size:0.85em; color:var(--teal);}
+.prose blockquote{border-left:3px solid var(--amber); padding:2px 0 2px 18px; margin:0 0 16px;}
+.prose blockquote p{color:var(--text);}
+.prose hr{border:none; border-top:1px solid var(--border-soft); margin:32px 0;}
+.prose img{max-width:100%; height:auto; border:1px solid var(--border); border-radius:4px;}
+.prose table{width:100%; border-collapse:collapse; margin:0 0 18px; font-size:14px;}
+.prose th, .prose td{border:1px solid var(--border); padding:8px 12px; text-align:left; color:var(--text-muted);}
+.prose th{background:var(--panel); color:var(--text); font-weight:600;}
+.cs code{font-family:var(--mono); font-size:0.88em; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:2px; padding:1px 5px;}
+
+/* Code blocks. Shiki emits both themes as CSS variables; pick one per site theme. */
+.prose pre{font-family:var(--mono); font-size:13.5px; line-height:1.6; padding:16px 18px; margin:0 0 18px; border:1px solid var(--border); border-radius:4px; overflow-x:auto;}
+.prose pre code{background:none; border:none; padding:0; font-size:inherit; color:inherit;}
+/* Token colours come from Shiki; the background matches the site's panels. */
+.prose pre{background-color:var(--panel-2) !important;}
+.prose pre, .prose pre span{color:var(--shiki-dark);}
+:root[data-theme="light"] .prose pre, :root[data-theme="light"] .prose pre span{color:var(--shiki-light);}
+
+.next{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:36px 0 56px; border-top:1px solid var(--border-soft); font-family:var(--mono); font-size:13px;}
+.cs footer{padding:28px 0;}
