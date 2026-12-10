@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Flow from '../../components/case-study/Flow.astro';
+import Step from '../../components/case-study/Step.astro';
+import Decision from '../../components/case-study/Decision.astro';
+import '../../styles/case-study.css';
+import { site } from '../../data/site';
+import { getCaseStudies, caseStudyHref, type CaseStudy } from '../../lib/caseStudies';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: all[i + 1] },
+  }));
+}
+
+interface Props { entry: CaseStudy; next?: CaseStudy }
+const { entry, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+<Base
+  title={`${data.title} — Case Study · ${site.name}`}
+  description={data.description}
+  ogTitle={`${data.title} — Case Study`}
+  ogDescription={data.ogDescription}
+  ogType="article"
+  bodyClass="cs"
+>
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="/" class="logo">MTH_</a>
+      <div class="nav-end">
+        <a href="/#case-studies" class="back">← All case studies</a>
+        <ThemeToggle />
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="cs-hero">
+      <div class="eyebrow">CASE STUDY</div>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.lede}</p>
+      <div class="meta-grid">
+        {data.facts.map((f) => <div><span class="k">{f.k}</span><span class="v">{f.v}</span></div>)}
+      </div>
+      <div class="tags">{data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+    </div>
+
+    <article class="cs-body">
+      <Content components={{ Flow, Step, Decision }} />
+    </article>
+
+    <nav class="next" aria-label="More case studies">
+      <a href="/#case-studies">← All case studies</a>
+      {next && <a href={caseStudyHref(next)}>Next: {next.data.cardTitle} →</a>}
+    </nav>
+  </main>
+</Base>

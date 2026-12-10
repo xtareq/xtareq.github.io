@@ -1,0 +1,99 @@
+---
+title: "Plano — Merchandising & Planogram Platform"
+cardTitle: "Plano — Planogram Platform"
+order: 4
+description: "Case study: a multi-tenant retail merchandising platform with an offline-first field app that turns shelf measurements into planograms."
+ogDescription: "Outlet visits, GPS and selfie check-ins, and on-device planogram calculation for retail merchandisers, built on Fastify, Angular and Ionic."
+lede: "A platform for retail merchandising teams. Field staff visit outlets, prove they were there, measure the shelf, and get a planogram computed on their phone, even with no signal. Admins run master data, schedules and access from a web portal."
+facts:
+  - { k: "Role", v: "Lead developer, API, portal & app" }
+  - { k: "Timeline", v: "Oct 2025 — Oct 2026" }
+  - { k: "Client", v: "Retail merchandising company (via MobileOne)" }
+  - { k: "Scale", v: "~210 API routes, 77 tables, multi-tenant" }
+tags: ["TypeScript", "Avleon / MeghJs", "Fastify", "Knex", "SQL Server", "Socket.IO", "Angular 20", "NgRx", "Ionic 8", "Capacitor 7", "Dexie", "Leaflet"]
+card:
+  period: "2025 — 2026 · RETAIL"
+  summary: "Merchandisers check in with GPS and a selfie, measure shelves, and get planograms computed offline on the device. Built on my own framework."
+  tags: ["Avleon / MeghJs", "Ionic", "Dexie", "Multi-tenant"]
+---
+
+## The problem
+
+Brands pay for shelf space in stores and expect it laid out to agreed rules. A merchandising company has to send staff to many outlets on a schedule, prove they actually went, and make sure each shelf follows the rules. Those rules are a matrix of how much space each product group gets, by channel and category.
+
+- **Planograms are arithmetic, not guesswork.** Turning a percentage share into "this many facings of this SKU on this shelf" for a real shelf of a given width is tedious and easy to get wrong by hand.
+- **Visits have to be proven.** Check-ins need a time, a location and a photo.
+- **Stores have poor signal.** The field app has to keep working inside a supermarket.
+- **Several client companies.** Each needs its own data, kept strictly apart.
+- **Large master data.** Thousands of outlets, SKUs and assignments that used to live in spreadsheets.
+
+## The solution
+
+I built a TypeScript API on Fastify, an Angular admin portal, an Ionic field app and a small Socket.IO relay. The API runs on **Avleon, my own open-source framework**, now called [MeghJs](https://github.com/meghjs/megh), so this project was also a production test of that framework.
+
+<Flow>
+  <Step title="Master data">Admins maintain outlets, SKUs, product groups, matrices and distribution lists, one record at a time or by bulk CSV/Excel upload.</Step>
+  <Step title="Projects & schedules">Projects, task templates and questions are set up, and staff are assigned to outlets on daily, weekly, fortnightly or monthly schedules. Changes are pushed live to devices.</Step>
+  <Step title="Sync to device">The app downloads master data, schedules and matrices into an on-device database.</Step>
+  <Step title="Check in">At the outlet, the app shows a map with the distance to the store, takes a selfie, and records the check-in.</Step>
+  <Step title="Measure & compute">The merchandiser picks a display type, category and SKUs, enters bays and shelf lengths, and the app computes the planogram: facings per SKU across every bay and shelf.</Step>
+  <Step title="Check out">The planogram, attendance and schedule status are saved together in one transaction. Admins review attendance and results in the portal.</Step>
+</Flow>
+
+## Key engineering decisions
+
+<Decision title="Planogram calculation on the device">
+
+<span class="label">Problem</span>Turn a percentage-of-space matrix plus the real bay and shelf dimensions into whole facings per SKU, where signal may be unavailable.
+
+<span class="label">Decision</span>The algorithm runs in the app. It first takes the width of SKUs outside the matrix off the total shelf length. It splits what remains between product groups by their share, then lays out facings across shelves. A single bay fills top to bottom; several bays fill row by row across all bays. The merchandiser sees the result instantly and can adjust it before saving.
+
+</Decision>
+
+<Decision title="Offline-first field app">
+
+A daily sync clears and refills about a dozen local IndexedDB tables in a single transaction, so a failed sync never leaves the device half-updated. Outgoing real-time events are queued while offline, capped in size, dropped once stale, and replayed on reconnect. A network monitor rates the connection as good, slow or poor, so the app can warn the user before a large upload.
+
+</Decision>
+
+<Decision title="Multi-tenancy with a database per company">
+
+Every request carries a company header that must match the company inside the signed token. The API keeps a cached connection pool per tenant and passes the right connection along with the authenticated user, so a query can't reach another company's database by accident.
+
+</Decision>
+
+<Decision title="Device-bound logins with remote reset">
+
+<span class="label">Problem</span>Shared logins break the proof of attendance, and a lost or stuck phone shouldn't need a developer to fix it.
+
+<span class="label">Decision</span>Mobile tokens are bound to the device that signed in. An admin can reset an account from the portal: open check-ins and their photos are cleared, the schedule is reset, the device binding is released, and a real-time reset event is sent straight to that device.
+
+</Decision>
+
+<Decision title="Recurring visits and missed-visit marking">
+
+When a device fetches its schedule, the server first applies the device's pending local updates in a batch. It then marks overdue visits as missed, using the right cut-off for each frequency (daily, weekly from Monday, fortnightly, monthly), and finally merges scheduled visits with ad-hoc visit plans.
+
+</Decision>
+
+<Decision title="Bulk import and export built in">
+
+Most master data screens have CSV/Excel upload and Excel download. Imports run in transactions, and name and code checks are case-insensitive, so spreadsheets from the business can be loaded as they are without cleaning them first.
+
+</Decision>
+
+## Outcomes
+
+- Merchandisers get a computed planogram at the shelf instead of working it out by hand.
+- Each visit has a time, a GPS distance and a selfie, and missed visits are flagged automatically.
+- The field app keeps working in stores with poor signal.
+- One deployment serves several client companies with isolated data.
+- Plano became the reference design for the client's later Promoter Management System. See the [PMS case study](/case-studies/pms.html).
+
+## Lessons
+
+- **Put the logic where the user is.** Running the planogram maths on the device removed the network from the most important step.
+- **Make sync all-or-nothing.** A half-refreshed local database is worse than slightly old data.
+- **Use your own tools in production.** Running the API on my own framework surfaced real-world needs that shaped MeghJs.
+
+<p class="note">Client details are kept general for confidentiality.</p>

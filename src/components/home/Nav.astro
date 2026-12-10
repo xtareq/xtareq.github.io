@@ -1,0 +1,43 @@
+---
+import ThemeToggle from '../ThemeToggle.astro';
+import { site } from '../../data/site';
+
+const links = [
+  ['#about', 'About'],
+  ['#experience', 'Experience'],
+  ['#projects', 'Projects'],
+  ['#case-studies', 'Case studies'],
+  ['#writing', 'Writing'],
+  ['#skills', 'Skills'],
+  ['#contact', 'Contact'],
+];
+---
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo"><span class="dot" aria-hidden="true"></span>MTH_</a>
+    <nav class="links" id="navLinks">
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+      <a href={site.cv} download class="nav-cv">Download CV ↓</a>
+    </nav>
+    <div class="nav-end">
+      <ThemeToggle />
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">MENU</button>
+      <a href="#contact" class="nav-cta">Hire me →</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const navToggle = document.getElementById('navToggle')!;
+  const navLinks = document.getElementById('navLinks')!;
+  const close = () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  };
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  navLinks.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+</script>

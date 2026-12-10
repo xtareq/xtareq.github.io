@@ -1,0 +1,92 @@
+---
+title: "Safety Awareness App"
+cardTitle: "Safety Awareness App"
+order: 6
+description: "Case study: a mobile safety-observation reporting app with photo evidence, location-scoped case tracking and live admin updates."
+ogDescription: "Field staff report safety observations with photos; managers track each case to completion. Built with Node.js, Angular and Ionic for Android and iOS."
+lede: "A mobile reporting tool for workplace safety. Field staff report hazards they spot, with photos and the exact building. Managers take each case from pending to complete, and admins watch new reports arrive live."
+facts:
+  - { k: "Role", v: "Lead developer, API, portal & app" }
+  - { k: "Timeline", v: "Apr 2024 — Mar 2026" }
+  - { k: "Client", v: "Industrial services company (via MobileOne)" }
+  - { k: "Platforms", v: "Android, iOS & web portal" }
+tags: ["Node.js", "routing-controllers", "TypeORM", "SQL Server", "Pusher", "Angular 17", "NgRx", "Ionic 7", "Capacitor 6"]
+card:
+  period: "2024 — 2026 · WORKPLACE SAFETY"
+  summary: "Field staff report hazards with photos and location. Managers track each case to completion, with live updates and bulk actions, on Android and iOS."
+  tags: ["Ionic", "Angular 17", "Pusher", "SQL Server"]
+---
+
+## The problem
+
+The client runs several sites, each with multiple buildings. Safety observations, such as a blocked exit, a leak or damaged equipment, were reported informally, so there was no reliable way to know what had been reported, where, or whether it had been fixed.
+
+- **Reporting had to be quick.** If reporting a hazard takes more than a minute on a phone, people stop doing it.
+- **Evidence and location.** Each report needs photos and the exact site and building.
+- **Accountability.** Each report needs a case number, a status and a history of who did what.
+- **Site-level responsibility.** Managers are responsible for specific sites and should see those sites' cases.
+
+## The solution
+
+The system is a Node.js API, an Angular admin portal and an Ionic app released on both Android and iOS.
+
+<Flow>
+  <Step title="Set up sites">Admins manage locations, buildings, companies, departments and users, and assign managers to their locations.</Step>
+  <Step title="Report">A worker picks the location and building, writes what they saw, and attaches photos from the camera or gallery.</Step>
+  <Step title="Case created">The report becomes a case with a readable number and a Pending status, and appears instantly on the admin dashboard.</Step>
+  <Step title="Work the case">Managers add remarks with optional attachments (images, PDF, Excel), which moves cases to In Progress. They can update many cases in one step.</Step>
+  <Step title="Close & report">A completion remark closes the case. Admins filter by site, worker, status and date, and export to Excel. The app's home screen shows counts by status over a chosen period.</Step>
+</Flow>
+
+## Key engineering decisions
+
+<Decision title="Uploads that respect a weak connection">
+
+<span class="label">Problem</span>Photos and attachments sent from phones on site often failed or arrived incomplete.
+
+<span class="label">Decision</span>Each photo uploads as soon as it's taken, with its own progress and error state, so the worker sees exactly which one failed and can retry it. Submit stays disabled until every upload has finished. File sizes are checked on the server as well as in the app.
+
+</Decision>
+
+<Decision title="Location-scoped visibility">
+
+Managers are linked to the locations they're responsible for, and their case lists, reminders and counts are filtered to those locations on the server. A manager's list opens on pending cases, the ones that need action.
+
+</Decision>
+
+<Decision title="Bulk actions for real workloads">
+
+Multi-select on mobile and on the web lets a manager apply one remark and one status change to many cases at once. That fits how site walks actually go: several issues get fixed together.
+
+</Decision>
+
+<Decision title="Attachments that open natively">
+
+On a phone, PDF and Excel attachments are downloaded and opened in the device's own viewer with the correct file type, and images open in an in-app viewer. On the web they open in the browser.
+
+</Decision>
+
+<Decision title="Live dashboard and self-service settings">
+
+New reports reach the admin portal through Pusher, so no refresh is needed. SMTP settings for email (used for password reset) are editable in the portal with a test-send button, so the client can change mail providers without a developer.
+
+</Decision>
+
+<Decision title="Faster scaffolding">
+
+To keep the API consistent as it grew, I wrote a small Laravel-style "artisan" CLI that generates controllers, models, services, DTOs and migrations in the project's structure.
+
+</Decision>
+
+## Outcomes
+
+- Every safety observation becomes a numbered case with photos, a precise location and a full remark history.
+- Managers see and act on their own sites' cases from their phones.
+- The app ships on both Android and iOS from one codebase, and the client maintained it with a steady stream of enhancement tickets over nearly two years.
+
+## Lessons
+
+- **Small apps live or die on the upload.** Upload problems came back again and again in this project, so per-file state and server-side limits are worth building in from day one.
+- **Design for the busy user.** Bulk actions and a list that opens on pending cases save managers more time than any extra feature.
+
+<p class="note">Client details are kept general for confidentiality.</p>

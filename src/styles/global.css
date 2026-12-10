@@ -1,0 +1,107 @@
+/* Design tokens, base styles and the theme toggle. Shared by every page. */
+
+:root{
+  color-scheme: dark;
+  --ink:#0A111D;
+  --panel:#111B2C;
+  --panel-2:#0D1626;
+  --border:#1E2C42;
+  --border-soft:#16223585;
+  --teal:#4FD1C5;
+  --teal-dim:#4FD1C526;
+  --teal-line:#4FD1C540;
+  --teal-hover:#4FD1C560;
+  --teal-shadow:#4FD1C580;
+  --amber:#F2A93B;
+  --amber-dim:#F2A93B22;
+  --amber-line:#F2A93B40;
+  --text:#ECEFF4;
+  --text-muted:#8593AA;
+  --text-faint:#54627A;
+  --nav-bg:#0A111Dcc;
+  --glow-teal:#4FD1C512;
+  --glow-amber:#F2A93B0d;
+  --grid-opacity:0.35;
+  --mono:'IBM Plex Mono', ui-monospace, monospace;
+  --sans:'IBM Plex Sans', system-ui, sans-serif;
+  --maxw:1120px;
+}
+
+/* Light palette. Teal and amber are darkened so text in them stays above 4.5:1 on white. */
+:root[data-theme="light"]{
+  color-scheme: light;
+  --ink:#F6F8FB;
+  --panel:#FFFFFF;
+  --panel-2:#EEF2F7;
+  --border:#D5DDE8;
+  --border-soft:#DCE3EC;
+  --teal:#0B7A70;
+  --teal-dim:#0B7A7014;
+  --teal-line:#0B7A7040;
+  --teal-hover:#0B7A7080;
+  --teal-shadow:#0B7A7055;
+  --amber:#A65F00;
+  --amber-dim:#A65F0012;
+  --amber-line:#A65F0040;
+  --text:#0E1726;
+  --text-muted:#475569;
+  --text-faint:#64748B;
+  --nav-bg:#F6F8FBd9;
+  --glow-teal:#0B7A7010;
+  --glow-amber:#A65F000a;
+  --grid-opacity:0.6;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+}
+
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -10%, var(--glow-teal), transparent),
+    radial-gradient(ellipse 700px 500px at 100% 10%, var(--glow-amber), transparent);
+  background-repeat:no-repeat;
+}
+
+a{color:inherit; text-decoration:none;}
+::selection{background:var(--teal); color:var(--ink);}
+a:focus-visible, button:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px;}
+.visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+
+/* Sticky nav bar, shared by the home page and the case studies. */
+header.nav{
+  position:sticky; top:0; z-index:50;
+  background:var(--nav-bg);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 28px; max-width:var(--maxw); margin:0 auto;}
+.nav-end{display:flex; align-items:center; gap:14px;}
+.logo{font-family:var(--mono); font-weight:600; font-size:15px; letter-spacing:0.02em; color:var(--text); display:flex; align-items:center; gap:8px;}
+.logo .dot{width:7px; height:7px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px var(--teal); animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.35;}}
+
+/* Theme toggle: shows a sun in dark mode (switch to light) and a moon in light mode. */
+.theme-toggle{
+  display:inline-grid; place-items:center; width:34px; height:34px; padding:0;
+  background:none; border:1px solid var(--border); border-radius:2px; color:var(--text-muted);
+  cursor:pointer; transition:color .2s, border-color .2s;
+}
+.theme-toggle:hover{color:var(--teal); border-color:var(--teal);}
+.theme-toggle svg{width:16px; height:16px;}
+.theme-toggle .moon{display:none;}
+:root[data-theme="light"] .theme-toggle .sun{display:none;}
+:root[data-theme="light"] .theme-toggle .moon{display:block;}
+
+footer{border-top:1px solid var(--border); padding:32px 0; text-align:center;}
+footer p{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
