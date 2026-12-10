@@ -1,4 +1,6 @@
 ---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/tareq.jpg';
 import { site, hero, metrics } from '../../data/site';
 ---
 <section class="hero">
@@ -16,7 +18,15 @@ import { site, hero, metrics } from '../../data/site';
         </div>
       </div>
       <figure class="portrait">
-        <img src={site.portrait} alt={`Portrait of ${site.name}`} width="300" height="367" fetchpriority="high" />
+        <Picture
+          src={portrait}
+          alt={`Portrait of ${site.name}`}
+          widths={[180, 270, 360, 540]}
+          sizes="(max-width: 820px) 180px, 270px"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+        />
         <figcaption><span>●</span> {site.location}</figcaption>
       </figure>
     </div>

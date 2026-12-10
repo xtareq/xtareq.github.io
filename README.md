@@ -2,7 +2,7 @@
 
 Personal portfolio of **Md Tareq Hossain**, a full stack software engineer. Live at **https://xtareq.github.io**.
 
-Built with [Astro](https://astro.build) and deployed to GitHub Pages by GitHub Actions. The output is static HTML with a little vanilla JavaScript. It supports light and dark themes: it follows the visitor's OS setting until they pick one with the toggle in the nav.
+Built with [Astro](https://astro.build) and deployed to GitHub Pages by GitHub Actions. The output is static HTML with a little vanilla JavaScript, self-hosted fonts and CSS inlined into each page, so there are no render-blocking requests. It supports light and dark themes: it follows the visitor's OS setting until they pick one with the toggle in the nav.
 
 ## Run locally
 
@@ -28,10 +28,14 @@ npm run check     # type-checks the project
 | `src/pages/blog/`                 | Blog index (`/blog`) and post template (`/blog/<name>.html`)                 |
 | `src/pages/rss.xml.ts`            | RSS feed at `/rss.xml`                                                      |
 | `src/pages/og/` + `src/lib/og.ts` | Link-preview images (1200×630 PNG) generated for every page at build time   |
-| `src/components/`                 | Nav, hero, theme toggle and the case study MDX components                   |
+| `src/components/`                 | Nav, hero, footer, theme toggle, JSON-LD and the case study MDX components |
+| `src/lib/schema.ts`               | Structured data for search engines (Person, Article, BlogPosting)           |
+| `src/assets/tareq.jpg`            | Portrait source: built into responsive AVIF/WebP for the hero               |
+| `src/pages/404.astro`             | "Page not found" page (GitHub Pages serves `404.html` for missing URLs)     |
 | `src/layouts/Base.astro`          | Shared `<head>` (SEO, Open Graph, fonts, theme script) and footer           |
 | `src/styles/`                     | `global.css` (design tokens for both themes), `home.css`, `article.css` (case studies and posts), `case-study.css`, `blog.css` |
-| `public/assets/`                  | Portrait and the downloadable CV PDF, served as-is                          |
+| `public/assets/`                  | Portrait (kept for old links) and the downloadable CV PDF, served as-is     |
+| `public/favicon.svg`, `robots.txt` | Favicon and crawler rules; `apple-touch-icon.png` is generated            |
 | `public/cv/cv.html`               | Source of the CV PDF                                                        |
 
 URLs are the same as before the move to Astro (`/case-studies/pms.html` and so on), because `astro.config.mjs` sets `build.format: 'file'`. A sitemap is generated at `/sitemap-index.xml`.
@@ -74,9 +78,13 @@ To list a post published elsewhere, such as on DEV Community, add a file with on
 
 The home page's Writing section shows the three newest posts. Every post gets a link-preview image automatically.
 
+## Changing the portrait
+
+Replace `src/assets/tareq.jpg` (used on the page) and `public/assets/tareq.jpg` (kept so old links to it still work).
+
 ## Theming
 
-All colours are CSS variables in `src/styles/global.css`: dark values under `:root`, light values under `:root[data-theme="light"]`. Use the variables rather than hex values in components, so both themes stay in step. An inline script in `Base.astro` sets `data-theme` before the page paints, so the page never flashes the wrong theme.
+All colours are CSS variables in `src/styles/global.css`: dark values under `:root`, light values under `:root[data-theme="light"]`. Use the variables rather than hex values in components, so both themes stay in step. Text colours are chosen to meet WCAG AA contrast (4.5:1) on every background they sit on; check new colours against that. An inline script in `Base.astro` sets `data-theme` before the page paints, so the page never flashes the wrong theme.
 
 ## Updating the CV
 

@@ -49,4 +49,4 @@ body.cs{--maxw:860px; line-height:1.7;}
 :root[data-theme="light"] .prose pre, :root[data-theme="light"] .prose pre span{color:var(--shiki-light);}
 
 .next{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:36px 0 56px; border-top:1px solid var(--border-soft); font-family:var(--mono); font-size:13px;}
-.cs footer{padding:28px 0;}
+

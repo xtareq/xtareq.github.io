@@ -89,3 +89,13 @@ export async function renderOgImage({ eyebrow, title, description, chips = [] }:
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts: fonts as any });
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 }
+
+/** Square app icon ("T_" on ink), e.g. 180px for apple-touch-icon. */
+export async function renderIcon(size: number): Promise<Uint8Array> {
+  const tree = h('div', {
+    width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: c.ink, color: c.teal, fontFamily: 'Plex Mono', fontWeight: 700, fontSize: Math.round(size * 0.48),
+  }, 'T_');
+  const svg = await satori(tree as any, { width: size, height: size, fonts: fonts as any });
+  return new Resvg(svg).render().asPng();
+}

@@ -30,6 +30,6 @@ export function readingTime(post: Post): number {
 
 /** "DEV COMMUNITY · SEP 2025 · TYPESCRIPT" */
 export const postMeta = (post: Post) =>
-  [post.data.external?.site ?? 'BLOG', formatMonth(post.data.pubDate), ...post.data.tags]
+  [post.data.external?.site ?? 'POST', formatMonth(post.data.pubDate), ...post.data.tags]
     .join(' · ')
     .toUpperCase();

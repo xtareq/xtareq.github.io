@@ -6,7 +6,7 @@ import { getPosts, postHref } from '../lib/blog';
 export const GET: APIRoute = async (context) => {
   const posts = await getPosts();
   return rss({
-    title: `${site.name} — Blog`,
+    title: `${site.name} — Writing`,
     description: 'Writing on TypeScript, .NET, AI and software design.',
     site: context.site!,
     items: posts

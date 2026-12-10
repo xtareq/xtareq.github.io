@@ -13,7 +13,7 @@ export const getStaticPaths = (async () => {
     },
     {
       slug: 'blog',
-      card: { eyebrow: 'BLOG', title: 'Notes from the console', description: `Writing by ${site.name} on TypeScript, .NET and software design.` },
+      card: { eyebrow: 'WRITING', title: 'Notes from the console', description: `Writing by ${site.name} on TypeScript, .NET and software design.` },
     },
   ];
 
@@ -27,7 +27,7 @@ export const getStaticPaths = (async () => {
   for (const post of await getLocalPosts()) {
     cards.push({
       slug: `blog/${post.id}`,
-      card: { eyebrow: 'BLOG', title: post.data.title, description: post.data.description, chips: [formatDate(post.data.pubDate), ...post.data.tags] },
+      card: { eyebrow: 'WRITING', title: post.data.title, description: post.data.description, chips: [formatDate(post.data.pubDate), ...post.data.tags] },
     });
   }
 

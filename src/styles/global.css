@@ -17,7 +17,7 @@
   --amber-line:#F2A93B40;
   --text:#ECEFF4;
   --text-muted:#8593AA;
-  --text-faint:#54627A;
+  --text-faint:#74839C;
   --nav-bg:#0A111Dcc;
   --glow-teal:#4FD1C512;
   --glow-amber:#F2A93B0d;
@@ -40,15 +40,15 @@
   --teal-line:#0B7A7040;
   --teal-hover:#0B7A7080;
   --teal-shadow:#0B7A7055;
-  --amber:#A65F00;
-  --amber-dim:#A65F0012;
-  --amber-line:#A65F0040;
+  --amber:#955500;
+  --amber-dim:#95550012;
+  --amber-line:#95550040;
   --text:#0E1726;
   --text-muted:#475569;
-  --text-faint:#64748B;
+  --text-faint:#5B6B80;
   --nav-bg:#F6F8FBd9;
   --glow-teal:#0B7A7010;
-  --glow-amber:#A65F000a;
+  --glow-amber:#9555000a;
   --grid-opacity:0.6;
 }
 
@@ -103,5 +103,22 @@ header.nav{
 :root[data-theme="light"] .theme-toggle .sun{display:none;}
 :root[data-theme="light"] .theme-toggle .moon{display:block;}
 
-footer{border-top:1px solid var(--border); padding:32px 0; text-align:center;}
-footer p{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+/* Skip link: hidden until focused with the keyboard. */
+.skip-link{
+  position:absolute; left:16px; top:-60px; z-index:100; padding:10px 14px; border-radius:2px;
+  background:var(--teal); color:var(--ink); font-family:var(--mono); font-size:13px; font-weight:600;
+  transition:top .15s;
+}
+.skip-link:focus{top:12px;}
+
+/* Site footer */
+.site-footer{position:relative; z-index:1; border-top:1px solid var(--border); padding:28px 0;}
+.site-footer .wrap{display:flex; justify-content:space-between; align-items:center; gap:14px 24px; flex-wrap:wrap;}
+.site-footer p{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+.footer-links{display:flex; flex-wrap:wrap; gap:6px 20px; font-family:var(--mono); font-size:12px;}
+.footer-links a{color:var(--text-muted); transition:color .2s;}
+.footer-links a:hover, .footer-links a:focus-visible{color:var(--teal); text-decoration:none;}
+
+/* Cross-fade between pages in browsers that support it. No JavaScript involved. */
+@view-transition{navigation:auto;}
+@media (prefers-reduced-motion: reduce){ @view-transition{navigation:none;} }

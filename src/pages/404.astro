@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import SubNav from '../components/SubNav.astro';
+import '../styles/article.css';
+import { site } from '../data/site';
+import { getCaseStudies, caseStudyHref } from '../lib/caseStudies';
+
+const caseStudies = (await getCaseStudies()).slice(0, 3);
+---
+<Base title={`Page not found · ${site.name}`} description="This page doesn't exist." bodyClass="cs">
+  <meta name="robots" content="noindex" slot="head" />
+  <SubNav backHref="/" backLabel="Home" />
+  <main class="wrap" id="content">
+    <div class="cs-hero not-found">
+      <div class="eyebrow">ERROR 404</div>
+      <h1>Page not found</h1>
+      <div class="prompt-404">
+        <div><span class="p">$</span> cd <span id="missing-path">/</span></div>
+        <div class="err">cd: no such file or directory</div>
+      </div>
+      <p class="lede">The link may be old, or the page may have moved. Try one of these instead:</p>
+      <ul class="go-list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/#case-studies">All case studies</a></li>
+        {caseStudies.map((cs) => <li><a href={caseStudyHref(cs)}>{cs.data.cardTitle}</a></li>)}
+        <li><a href="/blog">Writing</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </div>
+  </main>
+</Base>
+
+<script is:inline>
+  document.getElementById('missing-path').textContent = decodeURI(location.pathname);
+</script>
+
+<style>
+  .not-found{padding-bottom:72px;}
+  .prompt-404{font-family:var(--mono); font-size:14px; line-height:2; color:var(--text-muted); background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:14px 18px; margin:8px 0 24px; max-width:560px;}
+  .prompt-404 .p{color:var(--teal); margin-right:6px;}
+  .prompt-404 .err{color:var(--amber);}
+  .go-list{list-style:none; display:grid; gap:8px; margin-top:18px; font-family:var(--mono); font-size:14px;}
+  .go-list a::before{content:'› '; color:var(--text-faint);}
+</style>

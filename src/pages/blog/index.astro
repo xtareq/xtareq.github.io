@@ -10,16 +10,16 @@ const posts = await getPosts();
 const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))];
 ---
 <Base
-  title={`Blog · ${site.name}`}
+  title={`Writing · ${site.name}`}
   description={`Writing by ${site.name} on TypeScript, .NET, AI and software design.`}
   ogImage="/og/blog.png"
   bodyClass="cs"
 >
   <SubNav backHref="/" backLabel="Home" />
 
-  <main class="wrap">
+  <main class="wrap" id="content">
     <div class="cs-hero">
-      <div class="eyebrow">BLOG</div>
+      <div class="eyebrow">WRITING</div>
       <h1>Notes from the console</h1>
       <p class="lede">Writing on TypeScript, .NET, AI and software design. Some posts live here, others on DEV Community. <a href="/rss.xml">Subscribe via RSS</a>.</p>
     </div>
