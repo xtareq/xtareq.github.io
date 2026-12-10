@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/home/Nav.astro';
+import Hero from '../components/home/Hero.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { personGraph } from '../lib/schema';
+import '../styles/home.css';
+import { site, about, experience, projects, skills, education, contact } from '../data/site';
+import { getCaseStudies, caseStudyHref } from '../lib/caseStudies';
+import { getPosts, postHref, postMeta } from '../lib/blog';
+
+const caseStudies = await getCaseStudies();
+const posts = (await getPosts()).slice(0, 3);
+---
+<Base title={site.title} description={site.description} ogDescription={site.ogDescription}>
+  <JsonLd slot="head" data={personGraph()} />
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <Nav />
+
+  <main id="content">
+    <Hero />
+
+    <section id="about">
+      <div class="wrap">
+        <div class="eyebrow">ABOUT</div>
+        <h2 class="section-title reveal">{about.title}</h2>
+        <div class="about-grid">
+          <div class="reveal">
+            {about.paragraphs.map((p) => <p set:html={p} />)}
+          </div>
+          <div class="facts reveal">
+            {about.facts.map((f) => (
+              <div class="fact"><span class="k">{f.k}</span><span class:list={['v', { accent: f.accent }]}>{f.v}</span></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="wrap">
+        <div class="eyebrow">EXPERIENCE</div>
+        <h2 class="section-title reveal">Career log</h2>
+        <div class="timeline">
+          {experience.map((job) => (
+            <div class="entry reveal">
+              <div class="meta">{job.period}</div>
+              <h3>{job.title}</h3>
+              <div class="company">{job.company}</div>
+              <ul>{job.points.map((pt) => <li set:html={pt} />)}</ul>
+              <div class="stack">{job.stack.map((t) => <span class="tag">{t}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="wrap">
+        <div class="eyebrow">PROJECTS</div>
+        <h2 class="section-title reveal">Products &amp; open source</h2>
+        <div class="projects-grid">
+          {projects.map((p) => (
+            <div class="card reveal">
+              <div class="card-top">
+                <h3>{p.title}</h3>
+                <span class="metric-badge">{p.badge}</span>
+              </div>
+              <svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
+                <polyline points={p.spark} fill="none" class={`spark-${p.accent}`} stroke-width="2" />
+              </svg>
+              <p set:html={p.description} />
+              <div class="stack">{p.stack.map((t) => <span class="tag">{t}</span>)}</div>
+              <div class="card-links">
+                {p.links.map((l) => <a href={l.href} target="_blank" rel="noopener" class="card-link">{l.label}</a>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="case-studies">
+      <div class="wrap">
+        <div class="eyebrow">CASE STUDIES</div>
+        <h2 class="section-title reveal">Client work, in depth</h2>
+        <p class="section-lede reveal">Production systems I built for clients, most of them at MobileOne Technology: the problem, the architecture, the hard decisions and what I learned. Client details are kept general for confidentiality.</p>
+        <div class="projects-grid">
+          {caseStudies.map((cs) => (
+            <a class="card case-card reveal" href={caseStudyHref(cs)}>
+              <div class="case-meta">{cs.data.card.period}</div>
+              <h3>{cs.data.cardTitle}</h3>
+              <p>{cs.data.card.summary}</p>
+              <div class="stack">{cs.data.card.tags.map((t) => <span class="tag">{t}</span>)}</div>
+              <span class="card-link">Read case study →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="writing">
+      <div class="wrap">
+        <div class="eyebrow">WRITING</div>
+        <h2 class="section-title reveal">Notes from the console</h2>
+        <div class="posts">
+          {posts.map((post) => (
+            <a class="post-row reveal" href={postHref(post)} {...(post.data.external ? { target: '_blank', rel: 'noopener' } : {})}>
+              <div>
+                <div class="post-meta">{postMeta(post)}</div>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.description}</p>
+              </div>
+              <div class="arrow">{post.data.external ? `Read on ${post.data.external.site} ↗` : 'Read post →'}</div>
+            </a>
+          ))}
+        </div>
+        <a href="/blog" class="all-link reveal">All writing →</a>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="wrap">
+        <div class="eyebrow">SKILLS</div>
+        <h2 class="section-title reveal">System modules</h2>
+        <div class="skills-grid">
+          {skills.map((group) => (
+            <div class="module reveal">
+              <div class="mod-name">{group.name}</div>
+              <div class="chips">{group.items.map((t) => <span class="tag">{t}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="wrap">
+        <div class="eyebrow">EDUCATION &amp; CERTIFICATIONS</div>
+        <h2 class="section-title reveal">Background</h2>
+        <div class="edu-list reveal">
+          {education.map((e) => (
+            <div class="edu-row">
+              <div><div class="title">{e.title}</div><div class="sub">{e.sub}</div></div>
+              <div class="when">{e.when}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="eyebrow">CONTACT</div>
+        <h2 class="section-title reveal">Let's build something</h2>
+        <div class="contact-panel reveal">
+          <div class="prompt">
+            <div><span class="p">$</span> <span class="c">whoami</span></div>
+            <div>&nbsp;&nbsp;md_tareq_hossain — full_stack_engineer</div>
+            <div><span class="p">$</span> <span class="c">status</span></div>
+            <div>&nbsp;&nbsp;open_to_work: true</div>
+            <div><span class="p">$</span> <span class="c">contact --reach</span></div>
+            <div>&nbsp;&nbsp;awaiting your message_</div>
+          </div>
+          <div class="contact-links">
+            {contact.map((c) => (
+              <a class="contact-link" href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}>
+                <span class="k">{c.k}</span><span class="v">{c.v}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  // Fade sections in as they scroll into view.
+  const revealEls = document.querySelectorAll('.reveal');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    revealEls.forEach((el) => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach((el) => io.observe(el));
+  }
+</script>

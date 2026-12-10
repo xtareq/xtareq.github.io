@@ -1,0 +1,104 @@
+---
+title: "ACRS Complaint Despatch Platform"
+cardTitle: "ACRS Complaint Despatch"
+order: 3
+description: "Case study: a complaint intake and despatch platform that numbers, routes and tracks public feedback cases, syncing two-way with field-service systems."
+ogDescription: "Multi-channel case intake, collision-free case numbers, queued two-way integrations and turnaround tracking, built with Node.js, TypeORM, Redis and Angular."
+lede: "A case management platform that takes in public feedback and complaints from several channels, numbers and classifies each case, despatches it to the right field-service system, and tracks it against its turnaround target until it's closed."
+facts:
+  - { k: "Role", v: "Lead developer, API & portal" }
+  - { k: "Timeline", v: "Sep 2024 — Aug 2026" }
+  - { k: "Client", v: "Environmental services operator (via MobileOne)" }
+  - { k: "Scale", v: "~160 API routes, ~30 portal pages" }
+tags: ["Node.js", "Express", "routing-controllers", "TypeORM", "SQL Server", "Redis", "bee-queue", "Socket.IO", "Angular 17", "NgRx", "Jest", "Cypress"]
+card:
+  period: "2024 — 2026 · PUBLIC SERVICES"
+  summary: "Multi-channel complaint intake with collision-free case numbers, queued two-way integrations with field contractors, and live turnaround tracking."
+  tags: ["TypeORM", "Redis queues", "Angular 17", "Jest"]
+---
+
+## The problem
+
+Public feedback about cleaning and environmental services arrived from several channels, mostly email. Each complaint had to be read, classified, sent to the right department's field contractor, and followed up until it was resolved. Doing that by hand creates predictable problems:
+
+- **No single record.** A complaint forwarded by email has no case number, status or owner.
+- **Manual routing.** Each department works with its own field-service system, so every case has to be re-keyed somewhere else.
+- **Turnaround targets.** Each priority and department has a target response time, and someone has to know which cases are about to breach it.
+- **Duplicates.** The same issue at the same address is often reported more than once.
+- **Need-to-know access.** Staff should only see their own departments' cases.
+
+## The solution
+
+An Express + TypeORM API and an Angular portal turn every complaint into a numbered, classified case with a full lifecycle:
+
+<Flow>
+  <Step title="Intake">Cases arrive from an email-parsing system through an API key, or are entered by staff in the portal. Emails that can't be parsed land in an "uncategorized" queue for review and reprocessing.</Step>
+  <Step title="Duplicate check">Before a case is created, the system looks for the same category and sub-category in the last three days, matching on address first, then name.</Step>
+  <Step title="Create & classify">The case gets a unique number and is classified by department, division, category, sector, priority and source, with attachments and the original email kept.</Step>
+  <Step title="Despatch">Depending on department and division, the case is queued for the matching external field-service system, attachments included.</Step>
+  <Step title="Status comes back">Contractors' systems post status updates (assigned, acknowledged, work in progress, completed and more) with PDF reports. Completion is time-stamped.</Step>
+  <Step title="Live board & reports">The despatch board updates in real time with status counts and a countdown to each case's turnaround target. Daily summary and other reports export to Excel.</Step>
+</Flow>
+
+## Key engineering decisions
+
+<Decision title="Case numbers that can't collide">
+
+<span class="label">Problem</span>Several intake channels create cases at the same time, and numbers must be unique and sequential per category and month.
+
+<span class="label">Decision</span>Each (category, month) has a counter row. A new number is drawn inside a serializable transaction that takes a write lock on that row, then formatted as category code + year-month + a zero-padded sequence. If an edit changes the category, the case gets a new number from the new category's counter.
+
+</Decision>
+
+<Decision title="Reliable push to external systems">
+
+<span class="label">Problem</span>Every routed case, attachments included, must reach a partner API, and slow or failing partners must not slow down case creation.
+
+<span class="label">Decision</span>Despatch runs as a background job on a Redis queue, with retries and exponential backoff, plus retries on the HTTP call inside the job. Attachments go as multipart uploads, with size limits enforced. The outcome and any failure reason are written back to the case, and staff can re-send a single case or a batch of recent cases from the portal.
+
+</Decision>
+
+<Decision title="Two-way status sync">
+
+Field contractors update jobs in their own systems. An inbound endpoint, authenticated by API key, accepts a status code from a documented list plus PDF reports, records the change, stamps the completion time, and triggers any follow-up push. The status codes are documented in the OpenAPI spec, so partners can integrate without asking.
+
+</Decision>
+
+<Decision title="Turnaround tracking that freezes at completion">
+
+Each case's deadline is its creation time plus the target hours for its priority and department. Time left is calculated on each load, frozen when the case completes, and capped so long-overdue cases don't skew the board. The portal shows it as a signed hours:minutes countdown, so cases about to breach stand out.
+
+</Decision>
+
+<Decision title="Data access control and per-department forms">
+
+Data-access groups link users to departments, and every query outside the super-admin role is filtered by them. Form configuration is set per department, so the case form shows only the fields that department needs. In the portal, scope-based structural directives show or hide menus and actions by permission.
+
+</Decision>
+
+<Decision title="Streaming exports">
+
+Large exports stream database rows straight into a streaming Excel workbook written to the HTTP response. Memory use stays flat however many rows are exported.
+
+</Decision>
+
+## Engineering practice
+
+- **Tests on the risky parts.** Jest and supertest specs cover the integration and despatch logic, and Cypress covers key portal flows.
+- **A documented contract.** OpenAPI docs are generated from the controllers, for the email-parser and contractor integrations.
+- **State per feature.** Most master-data pages in the Angular 17 portal have their own NgRx store, and routes are lazy-loaded.
+
+## Outcomes
+
+- Every complaint, from any channel, becomes one numbered case with a traceable history, attachments and the original email.
+- Routing to field contractors is automatic and retried on failure, and status flows back without anyone re-keying it.
+- Supervisors see turnaround status live, instead of finding breaches after the fact.
+- Unparseable emails are no longer lost. They wait in a queue until someone handles them.
+
+## Lessons
+
+- **Let the database guarantee uniqueness.** A locked counter row in a transaction beats any clever generation in application code.
+- **Queue anything that talks to a partner.** Retries, backoff and a recorded failure reason turn integration incidents into a re-send button.
+- **Plan for input that fails.** The uncategorized-email queue made parsing failures visible work instead of silent data loss.
+
+<p class="note">Client details are kept general for confidentiality.</p>

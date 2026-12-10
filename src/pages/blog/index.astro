@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import SubNav from '../../components/SubNav.astro';
+import '../../styles/article.css';
+import '../../styles/blog.css';
+import { site } from '../../data/site';
+import { getPosts, postHref, formatDate } from '../../lib/blog';
+
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))];
+---
+<Base
+  title={`Writing · ${site.name}`}
+  description={`Writing by ${site.name} on TypeScript, .NET, AI and software design.`}
+  ogImage="/og/blog.png"
+  bodyClass="cs"
+>
+  <SubNav backHref="/" backLabel="Home" />
+
+  <main class="wrap" id="content">
+    <div class="cs-hero">
+      <div class="eyebrow">WRITING</div>
+      <h1>Notes from the console</h1>
+      <p class="lede">Writing on TypeScript, .NET, AI and software design. Some posts live here, others on DEV Community. <a href="/rss.xml">Subscribe via RSS</a>.</p>
+    </div>
+
+    {years.map((year) => (
+      <section class="year">
+        <h2 class="year-label">{year}</h2>
+        <ul class="post-list">
+          {posts.filter((p) => p.data.pubDate.getUTCFullYear() === year).map((post) => (
+            <li>
+              <a class="post-item" href={postHref(post)} {...(post.data.external ? { target: '_blank', rel: 'noopener' } : {})}>
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                <div>
+                  <h3>
+                    {post.data.title}
+                    {post.data.draft && <span class="draft">DRAFT</span>}
+                  </h3>
+                  <p>{post.data.description}</p>
+                  <div class="post-foot">
+                    {post.data.tags.map((t) => <span class="tag">{t}</span>)}
+                    <span class="where">{post.data.external ? `On ${post.data.external.site} ↗` : 'Read →'}</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</Base>

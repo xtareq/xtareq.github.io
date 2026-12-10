@@ -1,0 +1,60 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SubNav from '../../components/SubNav.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { articleSchema } from '../../lib/schema';
+import Flow from '../../components/case-study/Flow.astro';
+import Step from '../../components/case-study/Step.astro';
+import Decision from '../../components/case-study/Decision.astro';
+import '../../styles/article.css';
+import '../../styles/case-study.css';
+import { site } from '../../data/site';
+import { getCaseStudies, caseStudyHref, type CaseStudy } from '../../lib/caseStudies';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: all[i - 1], next: all[i + 1], position: i + 1, total: all.length },
+  }));
+}
+
+interface Props { entry: CaseStudy; prev?: CaseStudy; next?: CaseStudy; position: number; total: number }
+const { entry, prev, next, position, total } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+<Base
+  title={`${data.title} — Case Study · ${site.name}`}
+  description={data.description}
+  ogTitle={`${data.title} — Case Study`}
+  ogDescription={data.ogDescription}
+  ogType="article"
+  ogImage={`/og/case-studies/${entry.id}.png`}
+  bodyClass="cs"
+>
+  <JsonLd slot="head" data={articleSchema({ type: 'Article', headline: data.title, description: data.description, path: caseStudyHref(entry), image: `/og/case-studies/${entry.id}.png`, keywords: data.tags })} />
+  <SubNav backHref="/#case-studies" backLabel="All case studies" />
+
+  <main class="wrap" id="content">
+    <div class="cs-hero">
+      <div class="eyebrow">CASE STUDY {String(position).padStart(2, '0')} / {String(total).padStart(2, '0')}</div>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.lede}</p>
+      <div class="meta-grid">
+        {data.facts.map((f) => <div><span class="k">{f.k}</span><span class="v">{f.v}</span></div>)}
+      </div>
+      <div class="tags">{data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+    </div>
+
+    <article class="prose cs-body">
+      <Content components={{ Flow, Step, Decision }} />
+    </article>
+
+    <nav class="next" aria-label="More case studies">
+      {prev ? <a href={caseStudyHref(prev)}>← {prev.data.cardTitle}</a> : <a href="/#case-studies">← All case studies</a>}
+      {next ? <a href={caseStudyHref(next)}>Next: {next.data.cardTitle} →</a> : <a href="/#case-studies">All case studies →</a>}
+    </nav>
+  </main>
+</Base>

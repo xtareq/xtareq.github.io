@@ -1,0 +1,17 @@
+---
+import { site, contact } from '../data/site';
+
+const social = contact.filter((c) => c.k !== 'Phone');
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© {new Date().getFullYear()} {site.name}</p>
+    <nav class="footer-links" aria-label="Elsewhere">
+      {social.map((c) => (
+        <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener me' } : {})}>{c.k}</a>
+      ))}
+      <a href="/blog">Writing</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+  </div>
+</footer>

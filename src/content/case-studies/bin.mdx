@@ -1,0 +1,93 @@
+---
+title: "Bin Inspection Platform"
+cardTitle: "Bin Inspection Platform"
+order: 5
+description: "Case study: an NFC-based field inspection platform where workers scan, photograph and GPS-verify about a thousand public bins a day."
+ogDescription: "NFC and QR scanning, proof-of-visit with GPS and photos, auto-assigned daily rounds, and a production timezone bug fixed safely."
+lede: "A field inspection system for public litter bins. Each day, workers get an automatically assigned round. They tap each bin's NFC tag, record its condition with photos and GPS, and supervisors watch the results arrive live."
+facts:
+  - { k: "Role", v: "Sole developer, API, portal & Android app" }
+  - { k: "Timeline", v: "Feb 2024 — present" }
+  - { k: "Client", v: "Field services company (via MobileOne)" }
+  - { k: "Scale", v: "~1,000 inspections a day" }
+tags: ["Node.js", "routing-controllers", "TypeORM", "SQL Server", "Redis", "sharp", "Socket.IO", "Angular 17", "Ionic 8", "Capacitor 7", "NFC", "ML Kit"]
+card:
+  period: "2024 — PRESENT · FIELD SERVICES"
+  summary: "About 1,000 NFC-verified bin inspections a day, with photos and GPS, auto-assigned rounds, and a production timezone bug fixed with side-by-side verification."
+  tags: ["NFC", "Capacitor", "TypeORM", "sharp"]
+---
+
+## The problem
+
+A large set of public bins, spread across a city, must be inspected every day. Without a system, nobody can easily answer three questions: was each bin actually visited, what state was it in, and which bins were missed?
+
+- **Proof of visit.** A tick on a paper list doesn't show that someone stood at the bin.
+- **Daily rounds at scale.** Over a thousand bins have to be split between workers by zone, every day.
+- **Condition reporting.** Damaged or missing bins need photos and a location so they can be fixed.
+- **Supervisor visibility.** Supervisors need to see results for their own zones as they come in, and export them.
+
+## The solution
+
+The system is a Node.js API, an Angular portal for admins and supervisors, and an Android app for field workers, published on Google Play.
+
+<Flow>
+  <Step title="Set up bins & zones">Admins register bins (serial number, type, location, coordinates, photos), group them into zones, and assign workers to zones.</Step>
+  <Step title="Auto-assign the round">A scheduled job creates the next day's tasks: one per worker per bin in their zones.</Step>
+  <Step title="Scan the bin">The worker taps the bin's NFC tag, or scans its QR code. The app opens that bin's task, and refuses a bin not assigned to the worker.</Step>
+  <Step title="Record condition">Passed, damaged or missing, with a remark and photos. GPS is captured when the result is submitted, and duplicate submissions are rejected.</Step>
+  <Step title="Live results">Each submission sends a real-time event, so the supervisors' results page updates without refreshing.</Step>
+  <Step title="Register new bins on site">Scanning an unknown tag starts a deployment flow that registers the new bin with its GPS position, address and photos.</Step>
+</Flow>
+
+## Key engineering decisions
+
+<Decision title="A physical scan as proof of visit">
+
+A task can only be opened by scanning the bin's own tag, so a result means the worker was at the bin. GPS and photos are added on top. If a phone has no NFC, or NFC is turned off, the app falls back to camera QR and barcode scanning with ML Kit, so no worker is blocked by their device.
+
+</Decision>
+
+<Decision title="Keeping NFC working across Capacitor upgrades">
+
+<span class="label">Problem</span>The app depends on a third-party Capacitor NFC plugin that isn't distributed as an ordinary public npm package, and each Capacitor major version needs a matching build.
+
+<span class="label">Decision</span>I first prototyped a minimal native Android NFC plugin in Java to understand the API. I then maintained a privately packaged build of the plugin for each Capacitor major version, so app builds stay reproducible as the app moves from Capacitor 6 to 7 and beyond.
+
+</Decision>
+
+<Decision title="Finding and fixing a production timezone bug safely">
+
+<span class="label">Problem</span>Workers started seeing some bins twice: today's tasks plus part of tomorrow's batch. The database stored local wall-clock time, but the production process ran in UTC, so the API's idea of "today" was shifted. Inclusive date ranges made the overlap worse.
+
+<span class="label">Decision</span>I pinned the process timezone at start-up and replaced inclusive date ranges with half-open windows (from the start of the day, up to but not including the next day).
+
+<span class="label">Verification</span>Before changing anything in production, I wrote read-only checks: the database clock offset, task times of day, tasks per day and real duplicates. A comparison script ran the old and new builds against the same copy of the data, calling only read endpoints. It confirmed that the repeated bins were gone and that every row ID and status matched. A stray test record was then removed with a guarded transaction that only commits if exactly one row matches.
+
+</Decision>
+
+<Decision title="Images that work on weak connections">
+
+Photos are taken at reduced quality to keep uploads fast in the field. The API resizes and re-encodes images on request with sharp (JPEG, PNG, WebP or AVIF), so the portal loads thumbnails, not full-size photos. The app shows a cached GPS fix straight away and then refines it with a high-accuracy reading.
+
+</Decision>
+
+<Decision title="Scoped access">
+
+Admins, supervisors and workers have separate roles, and data-access groups and module permissions control what each user can do. Supervisors only see results for their own zones. Exports to Excel and CSV respect the same scope.
+
+</Decision>
+
+## Outcomes
+
+- About 1,000 bin inspections a day are assigned automatically and recorded with proof of visit.
+- Damaged and missing bins arrive with photos and coordinates, ready to fix.
+- Supervisors see results live, filtered to their zones, with one-click exports.
+- The app has gone through several Play Store releases and two Capacitor upgrades, and is still maintained.
+
+## Lessons
+
+- **Treat time zones as configuration that can drift.** Pin them explicitly, and use half-open date ranges.
+- **Prove a fix before shipping it.** Read-only checks and a side-by-side comparison of old and new builds made a risky production change uneventful.
+- **Own your native dependencies.** When a plugin sits outside the normal package ecosystem, keep a reproducible build of it per platform version.
+
+<p class="note">Client details are kept general for confidentiality.</p>

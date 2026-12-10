@@ -1,0 +1,62 @@
+---
+import ThemeToggle from '../ThemeToggle.astro';
+import { site } from '../../data/site';
+
+// Skills, Education and the rest are a scroll away; the nav keeps to the main stops.
+const links = [
+  ['#about', 'About'],
+  ['#experience', 'Experience'],
+  ['#projects', 'Projects'],
+  ['#case-studies', 'Case studies'],
+  ['#writing', 'Writing'],
+  ['#contact', 'Contact'],
+];
+---
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo"><span class="dot" aria-hidden="true"></span>MTH_</a>
+    <nav class="links" id="navLinks" aria-label="Sections">
+      {links.map(([href, label]) => <a href={href} data-spy={href.slice(1)}>{label}</a>)}
+      <a href={site.cv} download class="nav-cv">Download CV ↓</a>
+    </nav>
+    <div class="nav-end">
+      <ThemeToggle />
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <a href="#contact" class="nav-cta">Hire me →</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const navToggle = document.getElementById('navToggle')!;
+  const navLinks = document.getElementById('navLinks')!;
+  const close = () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  };
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  navLinks.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  document.addEventListener('click', (e) => {
+    if (navLinks.classList.contains('open') && !(e.target as Element).closest('.nav')) close();
+  });
+
+  // Highlight the nav link for the section in the middle of the screen.
+  const spyLinks = new Map(
+    [...navLinks.querySelectorAll<HTMLAnchorElement>('[data-spy]')].map((a) => [a.dataset.spy!, a]),
+  );
+  const sections = [...spyLinks.keys()]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => !!el);
+  const spy = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      spyLinks.forEach((a) => a.removeAttribute('aria-current'));
+      spyLinks.get(entry.target.id)?.setAttribute('aria-current', 'true');
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach((s) => spy.observe(s));
+</script>

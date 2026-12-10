@@ -1,0 +1,78 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/tareq.jpg';
+import { site, hero, metrics } from '../../data/site';
+---
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="status-line"><span class="blink" aria-hidden="true"></span>{hero.status}</div>
+        <h1>{site.name}</h1>
+        <div class="role">{hero.role}</div>
+        <p class="lede">{hero.lede}</p>
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary">View work →</a>
+          <a href="#contact" class="btn btn-ghost">Get in touch</a>
+          <a href={site.cv} download class="btn btn-ghost">Download CV ↓</a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <Picture
+          src={portrait}
+          alt={`Portrait of ${site.name}`}
+          widths={[180, 270, 360, 540]}
+          sizes="(max-width: 820px) 180px, 270px"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption><span>●</span> {site.location}</figcaption>
+      </figure>
+    </div>
+
+    <div class="readout reveal" id="readout">
+      {metrics.map((m) => (
+        <div class="cell">
+          <div class="val"><span data-count={m.value}>{m.value}</span><span class="unit">{m.unit}</span></div>
+          <div class="label">{m.label}</div>
+          <svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={m.spark} fill="none" class={`spark-${m.accent}`} stroke-width="2" />
+          </svg>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Count the hero metrics up from 0 when the strip scrolls into view.
+  // The real values are in the HTML, so without JS (or with reduced motion) they simply show.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const readout = document.getElementById('readout');
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+
+  function animate(el: HTMLElement) {
+    const target = parseInt(el.dataset.count ?? '0', 10);
+    const start = performance.now();
+    const duration = 1200;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      el.textContent = String(Math.round((1 - Math.pow(1 - p, 3)) * target));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  if (readout && !reduceMotion) {
+    counters.forEach((el) => (el.textContent = '0'));
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        counters.forEach(animate);
+        readout.classList.add('in');
+      }
+    }, { threshold: 0.3 });
+    io.observe(readout);
+  }
+</script>

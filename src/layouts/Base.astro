@@ -1,0 +1,82 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site } from '../data/site';
+
+interface Props {
+  /** Full <title> text. */
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogType?: 'website' | 'article';
+  /** Path of the link-preview image, from src/pages/og/. Defaults to the home page's. */
+  ogImage?: string;
+  /** For articles: the publish date. */
+  published?: Date;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description,
+  ogTitle = title,
+  ogDescription = description,
+  ogType = 'website',
+  ogImage: ogImagePath = '/og/index.png',
+  published,
+  bodyClass,
+} = Astro.props;
+
+// Canonical URLs keep the .html form the site has always used (e.g. /case-studies/pms.html).
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(ogImagePath, Astro.site).href;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="theme-color" content="#0A111D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F8FB" media="(prefers-color-scheme: light)">
+<meta property="og:type" content={ogType}>
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={ogTitle}>
+<meta property="og:description" content={ogDescription}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content={ogTitle}>
+<meta property="og:site_name" content={site.name}>
+{published && <meta property="article:published_time" content={published.toISOString()}>}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content={site.name}>
+<link rel="canonical" href={canonical}>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="sitemap" href="/sitemap-index.xml">
+<link rel="alternate" type="application/rss+xml" title={`${site.name} — Writing`} href="/rss.xml">
+<!-- Runs before paint: pick the saved theme, else the OS preference, so the page never flashes the wrong one. -->
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var theme = saved === 'light' || saved === 'dark'
+      ? saved
+      : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    d.setAttribute('data-theme', theme);
+  })();
+</script>
+<slot name="head" />
+</head>
+<body class={bodyClass} id="top">
+<a class="skip-link" href="#content">Skip to content</a>
+<slot />
+<SiteFooter />
+</body>
+</html>
