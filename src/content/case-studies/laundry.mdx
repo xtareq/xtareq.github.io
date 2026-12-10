@@ -1,0 +1,97 @@
+---
+title: "Hotel Laundry Platform"
+cardTitle: "Hotel Laundry Platform"
+order: 2
+description: "Case study: a pickup-to-delivery platform for an industrial laundry serving hotels, with a hotel portal, a driver proof-of-delivery app, plant integration and billing."
+ogDescription: "Pickup requests, driver proof of delivery, weighing, packing and billing for an industrial hotel laundry, built with Node.js, Angular, Ionic and SQL Server."
+lede: "A pickup-to-delivery system for an industrial laundry serving hotels. It connects hotel staff, drivers and the laundry plant, so every item is counted, photographed, signed for and billed correctly."
+facts:
+  - { k: "Role", v: "Lead developer, API, portal & app" }
+  - { k: "Timeline", v: "Mar 2024 — Jul 2026" }
+  - { k: "Client", v: "Industrial laundry (via MobileOne)" }
+  - { k: "Users", v: "Hotels, drivers, plant & admin staff" }
+tags: ["Node.js", "Express", "TypeScript", "SQL Server", "Zod", "Socket.IO", "MQTT", "Angular", "NgRx", "Ionic", "Capacitor"]
+card:
+  period: "2024 — 2026 · HOSPITALITY"
+  summary: "Pickup-to-delivery for an industrial laundry: a hotel portal, a driver app with photo and signature proof of delivery, plant integration over MQTT, and billing."
+  tags: ["Node.js", "Angular", "Ionic", "MQTT"]
+---
+
+## The problem
+
+An industrial laundry collects linen and uniforms from hotels, washes them at its plant and delivers them back. On paper, every step was a source of disputes:
+
+- **Counts that don't match.** The hotel says it sent 200 towels, but the plant counted 190. Without a record at the point of pickup, nobody can prove either number.
+- **Damage and stains.** Was an item torn or stained before pickup or after washing? This decides who pays.
+- **Two billing models.** Some hotels pay per item and others pay by weight, each with their own price lists.
+- **Drivers on routes.** Pickups and deliveries need to reach the right driver for the right route, and be confirmed as done.
+- **Plant systems.** The plant's own tracking system needs a receipt for every trolley that comes in.
+
+## The solution
+
+I built three applications on one API: a web portal for hotel and laundry staff, an Android driver app, and the Node.js backend. A laundry order moves through them like this:
+
+<Flow>
+  <Step title="Hotel creates a pickup request">Hotel staff pick items by department from their product list, with quantities. They can scan trolley QR codes to fill the request faster.</Step>
+  <Step title="Driver collects">The request appears in the app for the driver assigned to that hotel's route. The driver counts each item as clean, stained or torn, takes photos, and captures the hotel's signature as proof of collection.</Step>
+  <Step title="Plant receives & weighs">Trolleys are weighed on registered weigh machines. A receipt with the net weight and the item counts by condition is published to the plant's tracking system over MQTT.</Step>
+  <Step title="Packing & dispatch">Clean items are packed into a packing request and dispatched as a delivery task to the driver.</Step>
+  <Step title="Driver delivers">Counts, photos and a signature again, so the delivery has proof of delivery.</Step>
+  <Step title="Billing & reports">Each hotel is billed per item or by weight using its price group. Monthly billing, daily summary and daily itemized reports export to PDF and Excel.</Step>
+</Flow>
+
+## Key engineering decisions
+
+<Decision title="Condition captured per item, at the door">
+
+The driver app records clean, stained and torn counts for every line item, with photos, at both pickup and delivery. The hotel signs on the driver's phone. When counts are disputed, both sides can see what was recorded at handover, by whom and when.
+
+</Decision>
+
+<Decision title="Task confirmation that's safe to repeat">
+
+<span class="label">Problem</span>Drivers often work where mobile signal is weak. A request that times out gets retried, and a double confirmation would corrupt counts.
+
+<span class="label">Decision</span>Confirming a task first checks that it's still open. A second confirmation returns "already performed" instead of applying again. Drivers can also confirm several tasks at once, and the app detects a weak network and offers a retry instead of failing silently.
+
+</Decision>
+
+<Decision title="Two billing models, one pipeline">
+
+Each customer has a billing type: per item through a price group, or by weight through a weight price group. Requests carry their net weight and billing type from the start, so the monthly billing run and the reports work the same way for both models.
+
+</Decision>
+
+<Decision title="Plant integration that never blocks the driver">
+
+Each trolley's receipt is published to the plant's MQTT broker with QoS 1 and a five-second timeout. If the broker can't be reached, the publish reports a failure instead of throwing, and the laundry workflow carries on. Messages are logged instead of sent in development, so testing never touches the live plant system.
+
+</Decision>
+
+<Decision title="Real-time updates for every role">
+
+When a driver confirms a task, the admin's request lists refresh and the assigned drivers are notified, through both Socket.IO and Pusher. Nobody has to reload a page to see that a pickup has happened.
+
+</Decision>
+
+<Decision title="Access scoped by role and location">
+
+Admin users get roles with module permissions, and data access is scoped by region, state and laundry center. Drivers log in with a one-time code sent to their phone number, which is easier to manage than passwords for a changing driver workforce. Incoming data is validated with Zod.
+
+</Decision>
+
+## Outcomes
+
+- Every pickup and delivery has proof attached: counts by condition, photos and a signature.
+- Hotels create and track their own requests and see their own billing in the portal.
+- Per-item and weight-based customers go through the same billing process, with monthly and daily reports ready to export.
+- The plant's tracking system receives a receipt for every trolley without anyone re-entering data.
+- The platform was extended over more than two years as the client's needs grew, from basic requests to packing, weighing, plant integration and billing.
+
+## Lessons
+
+- **Capture the evidence where the dispute starts.** Recording condition at the hotel door settles questions that no report can answer afterwards.
+- **Assume the network will fail at the worst moment.** Repeat-safe endpoints and explicit retry prompts matter more in the field than UI polish.
+- **Keep third-party integrations off the critical path.** The plant system is important, but a broker outage must never stop a truck.
+
+<p class="note">Client details are kept general for confidentiality.</p>
